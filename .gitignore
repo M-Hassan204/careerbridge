@@ -1,0 +1,33 @@
+# .NET build output and tooling
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+**/App_Data/
+**/resumes/
+*.db
+*.sqlite
+*.sqlite3
+user-secrets.json
+
+# Frontend output
+**/node_modules/
+src/frontend/dist/
+src/frontend/coverage/
+playwright-report/
+test-results/
+
+# Local design-review evidence and session state
+.impeccable/
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/review/
+.impeccable/build/

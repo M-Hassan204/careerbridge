@@ -1,0 +1,174 @@
+erDiagram
+    USERS ||--o| JOB_SEEKER_PROFILES : owns
+    USERS ||--o| COMPANIES : owns
+    USERS ||--o{ USER_ROLES : assigned
+    ROLES ||--o{ USER_ROLES : grants
+    USERS ||--o{ USER_NOTIFICATIONS : receives
+    USERS ||--o{ UNIVERSITY_REPRESENTATIVES : authorized
+    UNIVERSITIES ||--o{ UNIVERSITY_REPRESENTATIVES : appoints
+
+    COMPANIES ||--o{ JOBS : publishes
+    CATEGORIES ||--o{ JOBS : classifies
+    JOBS ||--o{ JOB_SKILLS : requires
+    SKILLS ||--o{ JOB_SKILLS : listed
+
+    JOB_SEEKER_PROFILES ||--o{ USER_SKILLS : has
+    SKILLS ||--o{ USER_SKILLS : demonstrated
+    JOB_SEEKER_PROFILES ||--o{ EDUCATIONS : studied
+    JOB_SEEKER_PROFILES ||--o{ EXPERIENCES : worked
+    JOB_SEEKER_PROFILES ||--o{ RESUMES : creates
+    UNIVERSITIES o|--o{ JOB_SEEKER_PROFILES : affiliation_request
+
+    JOB_SEEKER_PROFILES ||--o{ JOB_APPLICATIONS : submits
+    JOBS ||--o{ JOB_APPLICATIONS : receives
+    RESUMES o|--o{ JOB_APPLICATIONS : attached
+    UNIVERSITIES ||--o{ UNIVERSITY_RECOMMENDATIONS : recommends
+    JOBS ||--o{ UNIVERSITY_RECOMMENDATIONS : recommended
+    USERS ||--o{ UNIVERSITY_RECOMMENDATIONS : recommends
+    UNIVERSITIES ||--o{ UNIVERSITY_STUDENT_REFERRALS : sends
+    JOBS ||--o{ UNIVERSITY_STUDENT_REFERRALS : referred_for
+    JOB_SEEKER_PROFILES ||--o{ UNIVERSITY_STUDENT_REFERRALS : receives
+    USERS ||--o{ UNIVERSITY_STUDENT_REFERRALS : created_by
+    UNIVERSITY_STUDENT_REFERRALS o|--o| JOB_APPLICATIONS : converts_to
+
+    JOB_SEEKER_PROFILES ||--o{ SAVED_JOBS : saves
+    JOBS ||--o{ SAVED_JOBS : bookmarked
+
+    USERS {
+        guid Id PK
+        string Email UK
+        string PasswordHash
+        string FirstName
+        string LastName
+        bool IsSuspended
+    }
+    ROLES {
+        guid Id PK
+        string Name UK
+    }
+    UNIVERSITIES {
+        guid Id PK
+        string Name
+        string Location
+        string ContactEmail
+    }
+    UNIVERSITY_REPRESENTATIVES {
+        guid UniversityId PK,FK
+        guid UserId PK,FK
+        bool Active
+    }
+    USER_ROLES {
+        guid UserId PK,FK
+        guid RoleId PK,FK
+    }
+    JOB_SEEKER_PROFILES {
+        guid Id PK
+        guid UserId FK,UK
+        guid UniversityId FK
+        string UniversityStudentId
+        string Headline
+        string Location
+        string UniversityAffiliationStatus
+        bool UniversityRecommendationsConsent
+        bool UniversityReferralConsent
+        datetimeoffset UniversityRequestedAt
+        datetimeoffset UniversityReviewedAt
+    }
+    COMPANIES {
+        guid Id PK
+        guid OwnerUserId FK,UK
+        string Name
+        string ReviewStatus
+    }
+    CATEGORIES {
+        guid Id PK
+        string Name
+        string Slug UK
+    }
+    SKILLS {
+        guid Id PK
+        string Name UK
+    }
+    JOBS {
+        guid Id PK
+        guid CompanyId FK
+        guid CategoryId FK
+        string Title
+        string OpportunityType
+        string Status
+        datetimeoffset ClosingAt
+        rowversion RowVersion
+    }
+    JOB_SKILLS {
+        guid JobId PK,FK
+        guid SkillId PK,FK
+    }
+    USER_SKILLS {
+        guid JobSeekerProfileId PK,FK
+        guid SkillId PK,FK
+        string Proficiency
+        decimal YearsOfExperience
+    }
+    EDUCATIONS {
+        guid Id PK
+        guid JobSeekerProfileId FK
+        string Institution
+        string Degree
+    }
+    EXPERIENCES {
+        guid Id PK
+        guid JobSeekerProfileId FK
+        string EmployerName
+        string JobTitle
+    }
+    UNIVERSITY_RECOMMENDATIONS {
+        guid Id PK
+        guid UniversityId FK
+        guid JobId FK
+        guid CreatedByUserId FK
+        datetimeoffset CreatedAt
+    }
+    RESUMES {
+        guid Id PK
+        guid JobSeekerProfileId FK
+        string Title
+        string ContentJson
+        string PdfStorageKey
+        bool IsDefault
+    }
+    JOB_APPLICATIONS {
+        guid Id PK
+        guid JobId FK
+        guid JobSeekerProfileId FK
+        guid ResumeId FK
+        string Status
+        datetimeoffset AppliedAt
+        rowversion RowVersion
+    }
+    UNIVERSITY_STUDENT_REFERRALS {
+        guid Id PK
+        guid UniversityId FK
+        guid JobId FK
+        guid ProfileId FK
+        guid CreatedByUserId FK
+        string Status
+        datetimeoffset CreatedAt
+        datetimeoffset RecruiterReviewedAt
+        datetimeoffset StudentRespondedAt
+        guid ApplicationId FK
+    }
+    SAVED_JOBS {
+        guid JobSeekerProfileId PK,FK
+        guid JobId PK,FK
+        datetimeoffset SavedAt
+    }
+    USER_NOTIFICATIONS {
+        guid Id PK
+        guid UserId FK
+        string Type
+        string Title
+        string Message
+        string Path
+        datetimeoffset CreatedAt
+        datetimeoffset ReadAt
+    }
