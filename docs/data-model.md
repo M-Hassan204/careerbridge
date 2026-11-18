@@ -2,7 +2,7 @@
 
 ## نطاق التصميم
 
-يعكس هذا التصميم نموذج المجال وقاعدة SQL Server المستخدمة في التنفيذ الحالي، مع توضيح العلاقات والقيود الأساسية. قد تتوسع بعض الحقول مع اعتماد متطلبات التشغيل والإنتاج.
+يعكس هذا التصميم نموذج المجال ومخطط SQL Server في التنفيذ الحالي، مع توضيح العلاقات والقيود الأساسية. أسماء `Users` و`Roles` في EERD أسماء منطقية؛ تقابل في SQL Server جداول ASP.NET Identity الفعلية `AspNetUsers` و`AspNetRoles` و`AspNetUserRoles`. قد تتوسع بعض الحقول مع اعتماد متطلبات التشغيل والإنتاج.
 
 ## EERD
 
@@ -28,20 +28,20 @@
 
 | الكيان | الجدول | المفتاح الأساسي | المفاتيح الخارجية والعلاقة | قيود وفهارس رئيسية |
 |---|---|---|---|---|
-| حساب التطبيق | Users | UserId | — | Email فريد؛ PasswordHash؛ IsSuspended |
-| أدوار الحساب | Roles / UserRoles | RoleId؛ UserId + RoleId | UserId → Users؛ RoleId → Roles | أدوار JobSeeker وRecruiter وUniversityRepresentative وAdmin |
+| حساب التطبيق | AspNetUsers (الاسم المنطقي: Users) | Id | — | Email فريد وفق سياسة التسجيل؛ PasswordHash؛ IsSuspended |
+| أدوار الحساب | AspNetRoles / AspNetUserRoles | RoleId؛ UserId + RoleId | UserId → AspNetUsers؛ RoleId → AspNetRoles | أدوار JobSeeker وRecruiter وUniversityRepresentative وAdmin |
 | الجامعة | Universities | UniversityId | — | اسم وموقع وبيانات تواصل؛ لا تتكرر المؤسسة وفق معيار يعتمد لاحقًا |
-| ممثل الجامعة | UniversityRepresentatives | UniversityId + UserId | UniversityId → Universities؛ UserId → Users | مفتاح مركب؛ Active يحدد استمرار التفويض |
-| ملف الباحث | JobSeekerProfiles | ProfileId | UserId → Users؛ UniversityId → Universities اختياري | UserId فريد؛ UniversityStudentId مطلوب لطلب الربط وفريد داخل الجامعة؛ حالة الطلب وأوقاته وملاحظة المراجعة؛ موافقتان منفصلتان |
-| الشركة | Companies | CompanyId | OwnerUserId → Users | OwnerUserId فريد؛ ReviewStatus محدود؛ فهرس Name |
+| ممثل الجامعة | UniversityRepresentatives | UniversityId + UserId | UniversityId → Universities؛ UserId → AspNetUsers | مفتاح مركب؛ Active يحدد استمرار التفويض |
+| ملف الباحث | JobSeekerProfiles | ProfileId | UserId → AspNetUsers؛ UniversityId → Universities اختياري | UserId فريد؛ UniversityStudentId مطلوب لطلب الربط وفريد داخل الجامعة؛ حالة الطلب وأوقاته وملاحظة المراجعة؛ موافقتان منفصلتان |
+| الشركة | Companies | CompanyId | OwnerUserId → AspNetUsers | OwnerUserId فريد؛ ReviewStatus محدود؛ فهرس Name |
 | التصنيف | Categories | Id `uniqueidentifier` | — | Slug فريد |
 | المهارة | Skills | Id `uniqueidentifier` | — | Name فريد |
 | مهارة الباحث | UserSkills | ProfileId + SkillId | ProfileId → JobSeekerProfiles؛ SkillId → Skills | مفتاح مركب؛ YearsOfExperience غير سالب |
 | الفرصة | Jobs | Id `uniqueidentifier` | CompanyId → Companies؛ CategoryId → Categories | SalaryRange؛ فهارس Status/Category/Location وCompany/Status؛ RowVersion |
 | مهارة مطلوبة | JobSkills | JobId + SkillId | JobId → Jobs؛ SkillId → Skills | مفتاح مركب |
 | الطلب | JobApplications | Id `uniqueidentifier` | JobId → Jobs؛ ProfileId → JobSeekerProfiles؛ ResumeId → Resumes اختياري | زوج Job/Profile فريد؛ فهرس Profile/Status؛ RowVersion |
-| ترشيح فرصة للطلاب | UniversityRecommendations | RecommendationId | UniversityId → Universities؛ JobId → Jobs؛ CreatedByUserId → Users | زوج University/Job فريد؛ للفرص المنشورة فقط |
-| ترشيح طالب لشركة | UniversityStudentReferrals | Id | UniversityId → Universities؛ JobId → Jobs؛ ProfileId → JobSeekerProfiles؛ CreatedByUserId → Users؛ ApplicationId → JobApplications اختياري | زوج Job/Profile فريد؛ الحالة ووقت كل رد؛ الشركة لا ترى الملف إلا بعد موافقة الطالب على مشاركة الترشيح |
+| ترشيح فرصة للطلاب | UniversityRecommendations | RecommendationId | UniversityId → Universities؛ JobId → Jobs؛ CreatedByUserId → AspNetUsers | زوج University/Job فريد؛ للفرص المنشورة فقط |
+| ترشيح طالب لشركة | UniversityStudentReferrals | Id | UniversityId → Universities؛ JobId → Jobs؛ ProfileId → JobSeekerProfiles؛ CreatedByUserId → AspNetUsers؛ ApplicationId → JobApplications اختياري | زوج Job/Profile فريد؛ الحالة ووقت كل رد؛ الشركة لا ترى الملف إلا بعد موافقة الطالب على مشاركة الترشيح |
 | التعليم | Educations | Id `uniqueidentifier` | ProfileId → JobSeekerProfiles | فهرس ProfileId |
 | الخبرة | Experiences | Id `uniqueidentifier` | ProfileId → JobSeekerProfiles | فهرس ProfileId |
 | السيرة | Resumes | Id `uniqueidentifier` | ProfileId → JobSeekerProfiles | فهرس ProfileId؛ فهرس فريد مشروط لسيرة افتراضية واحدة |

@@ -69,3 +69,28 @@ stateDiagram-v2
 ```
 
 تفاصيل الشروط والمسارات مكتوبة في قسم حالات الاستخدام وقواعد العمل في [تحليل النظام](../system-analysis.md).
+
+## دورة طلب الارتباط الجامعي
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: الطالب يرسل الطلب ورقمه الجامعي وموافقته
+    Pending --> Approved: ممثل الجامعة يعتمد الطلب
+    Pending --> Rejected: ممثل الجامعة يرفض الطلب
+    Rejected --> Pending: الطالب يعدل الطلب ويعيد إرساله
+    Approved --> Removed: الطالب يسحب الارتباط أو الممثل يزيله
+    Removed --> Pending: الطالب يطلب ارتباطًا جديدًا
+```
+
+## دورة ترشيح طالب لشركة
+
+```mermaid
+stateDiagram-v2
+    [*] --> RecruiterReview: ممثل الجامعة يرسل ترشيحًا بموافقة الطالب
+    RecruiterReview --> RecruiterDeclined: الشركة ترفض الترشيح
+    RecruiterReview --> StudentInvited: الشركة تقبل وتصدر دعوة داخل التطبيق
+    StudentInvited --> StudentDeclined: الطالب يعتذر
+    StudentInvited --> ApplicationCreated: الطالب يقبل؛ ينشأ طلب تقديم واحد
+```
+
+قبول الشركة لا ينشئ طلب تقديم نيابة عن الطالب. تفاصيل الصلاحيات والموافقات والاحتفاظ بالتاريخ في [تحليل النظام](../system-analysis.md) و[Mapping](../data-model.md).

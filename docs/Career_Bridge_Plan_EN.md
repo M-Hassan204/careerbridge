@@ -13,23 +13,25 @@ The platform addresses common challenges: not knowing where to start, difficulty
 - **University or career-center representative:** Recommends relevant jobs and internships to students and supports their career search.
 - **Administrator:** Manages users, companies, jobs, and platform content.
 
-**Initial scope decisions:** The first release is a web application that works on phones and computers and supports Arabic and English. We assume for now that a university or career center recommends opportunities to students; discovery research will check whether the university should also recommend students to employers.
+**Current scope decisions:** The first release is a web application for phones and computers with Arabic and English interfaces. It supports two university flows: recommending opportunities to students and referring a consenting student to a company. Recruiter acceptance sends an in-app invitation; only the student's acceptance creates an application.
 
 ## 2. First Release Scope (MVP)
 
 Start with these core features:
 
 1. Account creation and sign-in based on user type.
-2. Create and update a job seeker profile, add their university, and optionally link the account to it with the student's consent.
+2. Create and update a job seeker profile, request university affiliation with the university-issued student ID, and obtain student consent and university approval.
 3. Create a company profile.
 4. Publish and manage job and internship opportunities.
 5. Search and filter opportunities by field, location, and opportunity type.
 6. Apply to opportunities and track application status.
 7. Create a basic resume and download it as a PDF.
 8. Admin dashboard to review companies and jobs and manage users.
-9. Let a university or career-center representative recommend jobs and internships to students. Recommendations start with staff selection and may include basic skill matching if research confirms the need.
+9. Let a university representative review affiliation requests and approved students, recommend opportunities to consenting students, or refer a consenting student to a company.
+10. Let job seekers privately save published opportunities and use an in-app notification inbox.
+11. Show deterministic, explainable skill overlap when enough data is available; do not rank candidates automatically or use AI recommendations.
 
-Defer features such as live interviews, chat, and AI-based recommendations to a later release so the project remains achievable within the available time. The first release focuses on university-led recommendations rather than an AI recommendation model.
+Defer live interviews, chat, external email or push notifications, and AI-based recommendations to a later release. University opportunity recommendations and student referrals remain human-selected; skill overlap is informational only.
 
 ## 3. Phased Implementation Plan
 
@@ -44,17 +46,17 @@ The schedule below assumes approximately 12 weeks. Adjust it to match the projec
 | 5. Project foundation | Week 5 | Set up the project, database, authentication, and permissions | Runnable initial version |
 | 6. Job seeker features | Weeks 6–7 | Profile, search, applications, status tracking, and resume creation | Job seeker flow |
 | 7. Company features | Week 8 | Company profile, job publishing, and application management | Recruiter flow |
-| 8. Administration and university recommendations | Week 9 | Review companies and jobs, manage the platform, and let universities recommend opportunities to students | Admin and university dashboards and recommendation flow |
+| 8. Administration and university workflows | Week 9 | Review companies, jobs, and affiliations; manage the platform; recommend opportunities, refer students, and handle invitations | Admin, university, recruiter, and student flows |
 | 9. Testing and refinement | Week 10 | Test scenarios, fix defects, and review security and usability | Stable release |
 | 10. Deployment, documentation, and presentation | Weeks 11–12 | Deploy the project, prepare sample data, document the system, and prepare the presentation | Submission-ready project |
 
 ### Phase 1: Problem discovery
 
-**Research questions:** How do students and recent graduates find jobs and internships? What makes it difficult to find relevant opportunities? How could a university or career center help by recommending opportunities?
+**Research questions:** How do students and recent graduates find jobs and internships? What makes it difficult to find relevant opportunities? How should universities review student affiliations, recommend opportunities, and refer consenting students to employers?
 
 **Suggested starting sample:** 5–6 university students, 3–4 recent graduates, and 2–3 university career-center or alumni-services representatives. If possible, add one recruiter interview to understand employer requirements. This is a small discovery sample, not a statistical survey.
 
-**Phase deliverables:** Interview summary, problem statement and goals, needs by user group, prioritized needs, a brief review of similar solutions, and a draft flow showing how a university recommends an opportunity to a student. Use the research to check whether the university should recommend opportunities to students only or also recommend students to employers.
+**Phase deliverables:** Interview summary, problem statement and goals, needs by user group, prioritized needs, a brief review of similar solutions, and reviewed flows for university recommendations and consent-based student referrals.
 
 ### Phase 2: Requirements
 
@@ -62,7 +64,8 @@ Write clear scenarios for each user type, for example:
 
 - As a student, I want to create a profile and search for a suitable internship.
 - As a recruiter, I want to publish a job and review applications.
-- As a university representative, I want to recommend relevant opportunities to my students and see that they can access them.
+- As a university representative, I want to review affiliation requests, recommend opportunities, and refer consenting students to companies.
+- As a job seeker, I want to save opportunities and follow my invitations and notifications.
 - As an administrator, I want to review jobs before they become visible to users.
 
 Define application statuses, such as **Applied, Under review, Accepted, and Rejected**.
@@ -77,7 +80,8 @@ Design the main screens before implementation:
 - Job seeker profile.
 - Resume builder.
 - Company dashboard and application management.
-- University or career-center dashboard for managing opportunity recommendations.
+- University dashboard for affiliations, opportunity recommendations, and student referrals.
+- Saved opportunities, in-app notifications, and student invitations.
 - Admin dashboard.
 
 ### Phase 4: Database and system design
@@ -87,6 +91,8 @@ Suggested database entities:
 - Users
 - Universities
 - UniversityRecommendations
+- UniversityStudentReferrals
+- UniversityRepresentatives
 - JobSeekerProfiles
 - Companies
 - Jobs
@@ -95,6 +101,7 @@ Suggested database entities:
 - UserSkills
 - Resumes
 - SavedJobs
+- UserNotifications
 - Categories
 
 Map the relationships between entities and define who can read or update each type of data.
@@ -105,13 +112,13 @@ Start with account creation, the profile, and linking the student to their unive
 
 ### Phase 7: Company features
 
-Companies can create a profile and publish opportunities with a title, description, location, opportunity type, and required skills. They can review applicants and update application statuses.
+Companies can create a profile and publish opportunities with a title, description, location, opportunity type, and required skills. They can review applicants and university referrals. Accepting a referral sends an invitation; it does not apply on the student's behalf.
 
 ### Phase 8: Administration and university recommendations
 
-The admin dashboard should support reviewing companies and jobs, suspending accounts that violate platform rules, and managing job and skill categories. The platform should also let university or career-center representatives recommend opportunities to students affiliated with their institution, with clear permissions and student consent for profile data.
+The admin dashboard should support reviewing companies and jobs, suspending accounts that violate platform rules, and managing job and skill categories. University representatives review affiliation requests, approve or remove students while preserving referral history, recommend opportunities to students who opted in, and refer students to employers only when they separately consented to share their professional profile.
 
-Start with university staff selecting relevant opportunities. A basic comparison between student skills and opportunity requirements can help, if research confirms its value. Do not share student profile data or show a match score to the university until the matching method, permissions, and student consent are defined. This is simpler than building a complex AI system.
+Keep the opportunity and student selections with university staff, recruiters, and students. A deterministic skills comparison may explain matching and missing skills to the student, but it does not rank or automatically select people. Show no score when a job has no required skills. Do not share the profile with a company before the student's separate referral consent; only the student's acceptance of an invitation creates an application.
 
 ## 4. First Release Completion Criteria
 
@@ -120,11 +127,11 @@ The first release is ready when this end-to-end scenario works:
 1. A student creates an account, adds their skills and university-issued ID, and requests affiliation with consent.
 2. A company creates a job or internship opportunity.
 3. An administrator reviews and approves the opportunity.
-4. A university representative recommends the opportunity to relevant students, and the student can see it.
-5. The student finds the opportunity and applies.
-6. The company reviews the application and updates its status.
-7. The student can see the status update.
-8. The student creates and downloads a resume.
+4. A university representative reviews and approves the student affiliation, then recommends an opportunity or refers a consenting student to a company.
+5. The recruiter reviews the referral. If accepted, the student receives an in-app invitation and accepts or declines.
+6. The student finds the opportunity or accepts the invitation and submits at most one application.
+7. The company reviews the application and updates its status; the student follows updates through the application and notification inbox.
+8. The student privately saves opportunities and creates and downloads a resume.
 
 ## 5. Testing and Quality Assurance
 
@@ -132,11 +139,14 @@ At minimum, test the following:
 
 - Sign-in and permissions for every user type.
 - University ID validation, representative approval/removal, student notice, reapplication, and referral-history retention.
+- The separate recommendation and employer-referral consent choices.
+- Recruiter referral decisions, student invitation responses, and duplicate-application prevention.
 - Creating, editing, and reviewing job listings.
 - Search and filters returning correct results.
 - Applying to a job and handling duplicate applications according to your decision.
 - Application status changes appearing for both parties.
 - Resume download and the accuracy of its contents.
+- Saving/removing opportunities, unavailable-item privacy, and notification ownership/read states.
 - Using the site on phones and computers.
 - Handling missing data and invalid input.
 
@@ -156,7 +166,7 @@ One person can own more than one area, but assign a clear owner and due date to 
 
 - **Feature creep:** Keep the first-release scope fixed and record extra ideas for a later phase.
 - **Too few sample opportunities:** Prepare realistic sample company and job data for the demo.
-- **Opportunity recommendation complexity:** Start with university staff selecting opportunities, then add automatic matching if research shows it is needed.
+- **Referral complexity:** Keep opportunity recommendations and student referrals manually selected with separate consent checks; use skill overlap only as an explanation.
 - **Delayed team integration:** Merge work regularly and review the integrated system every week.
 - **Privacy and permissions:** Collect only necessary data and define permissions for each user type clearly.
 
@@ -164,7 +174,7 @@ One person can own more than one area, but assign a clear owner and due date to 
 
 After the first release, consider adding:
 
-- Email or push notifications when a relevant opportunity is posted (the current inbox covers in-app workflow updates only).
+- Email or push notifications when a relevant opportunity is posted; the first release covers in-app workflow updates only.
 - Company reports on applicant numbers.
 - Learning resources for skill gaps.
 - Interview practice or skill assessments.

@@ -1,8 +1,8 @@
 # Career Bridge
 
-Career Bridge connects university students and recent graduates with jobs and internships. Job seekers manage profiles, save opportunities, apply, follow application status, and build downloadable resumes. Recruiters manage company opportunities and university referrals. University representatives review affiliation requests, manage approved students, and refer consenting students to employers. Administrators review companies and jobs.
+Career Bridge connects university students and recent graduates with jobs and internships. Job seekers manage profiles, save opportunities, apply, follow application status, and build downloadable resumes. Recruiters manage company opportunities, applications, and university referrals. University representatives review affiliation requests, manage approved students, recommend opportunities to opted-in students, and refer consenting students to employers. Administrators review companies and jobs.
 
-The project is an Arabic-first, right-to-left React application backed by an ASP.NET Core 10 modular monolith and SQL Server. Public registration is limited to job seekers and recruiters. An administrator provisions university representatives.
+The project is an Arabic-first React application with Arabic and English interfaces, backed by an ASP.NET Core 10 modular monolith and SQL Server. Public registration is limited to job seekers and recruiters. An administrator provisions university representatives.
 
 ## Requirements
 
@@ -91,11 +91,11 @@ API integration tests create and delete uniquely named `CareerBridge_Test_*` dat
 
 ## Decisions and limits
 
-- `system-analysis.md` names a university representative role and bilingual experience, while the original data model omits university entities and the implementation directive specifies an Arabic-first MVP. The implementation follows the more specific system analysis for the role and represents its recommendation workflow in the domain model; the UI is Arabic-first with centralized translations and only claims English support where it is implemented.
+- The SRS, system analysis, EERD, and Mapping document the same four roles, bilingual UI, university affiliation, opportunity recommendations, and consent-based student referrals. The Arabic interface is the default; English is also available.
 - University affiliation requests include a university student ID, unique within that university and visible only to the student and its representatives. University representatives can remove approved students; removal clears affiliation and consents, disables new recommendations and referrals, notifies the student, and retains prior referrals as history.
 - University affiliation and employer referral use separate student consents. The company sees the agreed professional details only after the student opts into referrals. Recruiter acceptance creates an in-app student invitation; no email delivery is configured.
 - Saved opportunities are private to the signed-in job seeker. Only published opportunities can be saved; unavailable items remain removable in the saved list without exposing withdrawn job details.
 - All roles have a private in-app notification inbox for student affiliation, recruiter referral decisions, applications, and moderation outcomes. The unread badge refreshes every 60 seconds; email and push delivery are not configured.
-- MVP recommendation scores are deterministic skill overlap and explain matched and missing skills. They are not AI predictions or hiring guarantees.
+- Skill overlap is deterministic and explains matched and missing skills. It does not automatically rank or select people and is not an AI prediction or hiring guarantee; jobs without required skills show no score.
 - Resume PDFs are generated locally and stored outside the public web root. Production deployments should configure a durable private storage adapter and secrets provider.
 - External email delivery is not included in this MVP.
