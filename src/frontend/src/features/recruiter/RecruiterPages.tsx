@@ -44,26 +44,26 @@ export function RecruiterJobs() {
   const [saved, setSaved] = useState(false)
   const { data: categories = [] } = useQuery({ queryKey: ['job-categories'], queryFn: jobsApi.categories })
   const { data: skills = [] } = useQuery({ queryKey: ['public-skills'], queryFn: jobsApi.skills })
-  const editJob = useQuery({ queryKey: ['recruiter-job', editing], queryFn: () => recruiterApi.job(editing), enabled: Boolean(editing) })
+  const editJob = useQuery({ queryKey: ['recruiter-job', editing], queryFn: () => recruiterApi.job(editing), enabled: Boolean(editing) && editing !== 'new' })
   const create = useMutation({ mutationFn: recruiterApi.createJob, onSuccess: async () => { setSaved(true); setEditing(''); await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })
   const update = useMutation({ mutationFn: ({ id, data }: { id: string; data: JobForm }) => recruiterApi.updateJob(id, data), onSuccess: async () => { setSaved(true); setEditing(''); await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })
   const submitForReview = useMutation({ mutationFn: recruiterApi.submitJob, onSuccess: async () => { await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })
   const close = useMutation({ mutationFn: recruiterApi.closeJob, onSuccess: async () => { await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })
 
   async function saveJob(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setFormError(null); setSaved(false)
+    event.preventDefault(); setFormError(null); setSaved(false); create.reset(); update.reset()
     const form = new FormData(event.currentTarget)
     const skillIds = form.getAll('skillIds').map(String)
     const closing = String(form.get('closingAt') ?? '')
     const parsed = jobSchema.safeParse({ categoryId: form.get('categoryId'), title: form.get('title'), description: form.get('description'), location: form.get('location'), type: form.get('type'), workMode: form.get('workMode'), minimumSalary: String(form.get('minimumSalary') ?? '') === '' ? null : Number(form.get('minimumSalary')), maximumSalary: String(form.get('maximumSalary') ?? '') === '' ? null : Number(form.get('maximumSalary')), salaryCurrency: 'EGP', closingAt: closing ? new Date(`${closing}T23:59:00`).toISOString() : null, skillIds })
     if (!parsed.success) { setFormError(new Error('راجع بيانات الفرصة والتواريخ ونطاق الراتب.')); return }
-    if (editing) update.mutate({ id: editing, data: parsed.data })
+    if (editing && editing !== 'new') update.mutate({ id: editing, data: parsed.data })
     else create.mutate(parsed.data)
   }
 
   if (isPending) return <main className="content-wrap"><Loading /></main>
   if (isError) return <main className="content-wrap"><ErrorState error={error} onRetry={() => void refetch()} /></main>
-  return <main className="content-wrap"><PageTitle title="فرص الشركة" description="أنشئ فرصة، راجع تفاصيلها، ثم أرسلها للمراجعة قبل نشرها." action={<Button onClick={() => setEditing('new')}><Plus size={16} /> فرصة جديدة</Button>} />
+  return <main className="content-wrap"><PageTitle title="فرص الشركة" description="أنشئ فرصة، راجع تفاصيلها، ثم أرسلها للمراجعة قبل نشرها." action={<Button onClick={() => { create.reset(); update.reset(); setFormError(null); setEditing('new') }}><Plus size={16} /> فرصة جديدة</Button>} />
     {saved && <Notice>تم حفظ الفرصة.</Notice>}
     {page.items.length ? <div className="table-wrap"><table className="data-table"><thead><tr><th>الفرصة</th><th>الموقع</th><th>آخر موعد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>{page.items.map((job) => <tr key={job.id}><td><strong>{job.title}</strong><small>{job.categoryName} · {job.type === 'internship' ? 'تدريب' : 'وظيفة'}</small></td><td>{job.location}</td><td>{formatDate(job.closingAt)}</td><td><StatusBadge value={job.status} />{job.reviewReason && <small className="table-reason">{job.reviewReason}</small>}</td><td><div className="table-actions">{['draft', 'rejected'].includes(job.status) && <button className="text-link" onClick={() => { setEditing(job.id); setFormError(null) }}>تعديل</button>}{job.status === 'draft' || job.status === 'rejected' ? <button className="text-link" disabled={submitForReview.isPending} onClick={() => submitForReview.mutate(job.id)}>إرسال للمراجعة</button> : null}{job.status === 'published' && <Link className="text-link" to={`/recruiter/jobs/${job.id}/applicants`}><Users size={14} /> المتقدمون</Link>}{['published', 'pendingReview'].includes(job.status) && <button className="text-link text-danger" onClick={() => { if (window.confirm('إغلاق الفرصة؟ لن تستقبل طلبات جديدة.')) close.mutate(job.id) }}>إغلاق</button>}</div></td></tr>)}</tbody></table></div> : <EmptyState title="لم تنشئ فرصًا بعد" body="أضف تفاصيل فرصة العمل أو التدريب، ثم أرسلها إلى الإدارة للمراجعة." action={<Button onClick={() => setEditing('new')}><Plus size={16} /> إنشاء فرصة</Button>} />}
     {(editing === 'new' || editing) && <section className="form-section job-editor"><div className="section-heading"><div><h2>{editing === 'new' ? 'إنشاء فرصة' : 'تعديل الفرصة'}</h2><p>الفرص الجديدة تبدأ كمسودات ولا تظهر للعامة قبل الموافقة.</p></div><button className="text-link" onClick={() => setEditing('')}>إغلاق</button></div>
