@@ -48,6 +48,8 @@ svg { flex: 0 0 auto; }
 .main-nav a.active { box-shadow: inset 0 -2px #8fd8c5; padding-block: 8px; }
 .header-actions { display: flex; align-items: center; gap: 19px; }
 .header-actions .button { font-size: 14px; }
+.header-actions .logout-button { flex-shrink: 0; border-color: rgb(255 255 255 / 70%); background: rgb(255 255 255 / 12%); color: #fff; font-weight: 700; }
+.header-actions .logout-button:hover:not(:disabled) { background: #fff; color: var(--navy); }
 .notification-bell { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid rgb(255 255 255 / 28%); border-radius: 50%; color: #f2faf7; text-decoration: none; transition: background-color .16s ease, border-color .16s ease; }
 .notification-bell:hover { border-color: rgb(255 255 255 / 55%); background: rgb(255 255 255 / 10%); color: #fff; }
 .notification-count { position: absolute; inset-block-start: -5px; inset-inline-end: -6px; min-width: 19px; height: 19px; display: grid; place-items: center; border: 2px solid var(--navy); border-radius: 999px; padding-inline: 4px; background: #8fd8c5; color: #102e3b; font-size: 10px; font-weight: 700; line-height: 1; }
@@ -516,8 +518,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
   .header-actions { margin-inline-start: auto; }
   .notification-bell { width: 37px; height: 37px; }
   .user-name { display: none; }
-  .logout-button { padding: 7px 9px; }
-  .logout-button span { display: none; }
+  .header-actions .logout-button { min-height: 37px; padding: 6px 10px; font-size: 13px; }
   .main-nav { display: none; order: 4; flex-basis: 100%; padding: 8px 0 15px; flex-direction: column; align-items: stretch; gap: 0; }
   .main-nav.is-open { display: flex; }
   .main-nav a, .main-nav a.active { padding: 9px 4px; box-shadow: none; border-bottom: 1px solid rgb(255 255 255 / 15%); }

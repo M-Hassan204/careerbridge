@@ -9,7 +9,7 @@ import { Button, Field, InlineError, TextInput, TextArea, Notice } from '@/compo
 
 type CredentialsForm = { email: string; password: string }
 type SeekerForm = CredentialsForm & { firstName: string; lastName: string }
-type RecruiterForm = SeekerForm & { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string }
+type RecruiterForm = SeekerForm & { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string; contactPhone: string }
 
 function setValidationErrors(issues: { path: PropertyKey[]; message: string }[], setError: (name: never, error: { type: string; message: string }) => void) {
   for (const issue of issues) {
@@ -92,7 +92,7 @@ function RecruiterRegistration() {
     <Field label="الاسم الأول" error={fieldError(errors as FieldErrors<FieldValues>, 'firstName')}><TextInput autoComplete="given-name" {...register('firstName')} /></Field><Field label="اسم العائلة" error={fieldError(errors as FieldErrors<FieldValues>, 'lastName')}><TextInput autoComplete="family-name" {...register('lastName')} /></Field>
     <Field label="البريد الإلكتروني" error={fieldError(errors as FieldErrors<FieldValues>, 'email')}><TextInput type="email" autoComplete="email" dir="ltr" {...register('email')} /></Field><Field label="كلمة المرور" hint="10 أحرف على الأقل، مع حرف كبير وصغير ورقم." error={fieldError(errors as FieldErrors<FieldValues>, 'password')}><TextInput type="password" autoComplete="new-password" dir="ltr" {...register('password')} /></Field>
     <Field label="اسم الشركة" error={fieldError(errors as FieldErrors<FieldValues>, 'companyName')}><TextInput {...register('companyName')} /></Field><Field label="المجال" error={fieldError(errors as FieldErrors<FieldValues>, 'industry')}><TextInput {...register('industry')} placeholder="مثال: التكنولوجيا" /></Field>
-    <Field label="الموقع" error={fieldError(errors as FieldErrors<FieldValues>, 'companyLocation')}><TextInput {...register('companyLocation')} placeholder="المدينة أو المنطقة" /></Field><Field label="الموقع الإلكتروني (اختياري)" error={fieldError(errors as FieldErrors<FieldValues>, 'websiteUrl')}><TextInput type="url" dir="ltr" {...register('websiteUrl')} /></Field>
+    <Field label="الموقع" error={fieldError(errors as FieldErrors<FieldValues>, 'companyLocation')}><TextInput {...register('companyLocation')} placeholder="المدينة أو المنطقة" /></Field><Field label="الموقع الإلكتروني (اختياري)" error={fieldError(errors as FieldErrors<FieldValues>, 'websiteUrl')}><TextInput type="url" dir="ltr" {...register('websiteUrl')} /></Field><Field label="رقم التواصل (اختياري)" error={fieldError(errors as FieldErrors<FieldValues>, 'contactPhone')}><TextInput type="tel" autoComplete="tel" dir="ltr" placeholder="+20 100 000 0000" {...register('contactPhone')} /></Field>
     <div className="form-full"><Field label="نبذة عن الشركة" error={fieldError(errors as FieldErrors<FieldValues>, 'companyDescription')}><TextArea rows={4} {...register('companyDescription')} /></Field><InlineError error={error} /><Button type="submit" busy={busy}>إرسال طلب التسجيل</Button></div>
   </form><p className="auth-foot">لست جهة عمل؟ <Link to="/register/job-seeker">سجّل كباحث عن عمل</Link> · <Link to="/login">لديك حساب بالفعل</Link></p></section></main>
 }

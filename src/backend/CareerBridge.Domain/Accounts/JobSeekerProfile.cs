@@ -32,6 +32,7 @@ public sealed class JobSeekerProfile
     public University? University { get; private set; }
     public ICollection<Education> Educations { get; private set; } = new List<Education>();
     public ICollection<Experience> Experiences { get; private set; } = new List<Experience>();
+    public ICollection<Project> Projects { get; private set; } = new List<Project>();
     public ICollection<UserSkill> Skills { get; private set; } = new List<UserSkill>();
     public ICollection<Resume> Resumes { get; private set; } = new List<Resume>();
 

@@ -22,7 +22,7 @@ public sealed class AuthService(IApplicationDbContext db, IIdentityGateway ident
         ValidateName(request.FirstName); ValidateName(request.LastName); ValidateEmail(request.Email);
         var user = await identity.CreateAsync(request.Email.Trim(), request.Password, request.FirstName.Trim(), request.LastName.Trim(), CareerRoles.Recruiter, ct);
         db.Companies.Add(new Company(user.Id, request.CompanyName, request.CompanyLocation, request.Industry,
-            request.CompanyDescription, request.WebsiteUrl, DateTimeOffset.UtcNow));
+            request.CompanyDescription, request.WebsiteUrl, DateTimeOffset.UtcNow, request.ContactPhone));
         await db.SaveChangesAsync(ct);
         return user;
     }

@@ -19,6 +19,7 @@ public interface IApplicationDbContext
     DbSet<JobSkill> JobSkills { get; }
     DbSet<Education> Educations { get; }
     DbSet<Experience> Experiences { get; }
+    DbSet<Project> Projects { get; }
     DbSet<Resume> Resumes { get; }
     DbSet<JobApplication> JobApplications { get; }
     DbSet<SavedJob> SavedJobs { get; }

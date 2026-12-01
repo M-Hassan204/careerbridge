@@ -35,7 +35,7 @@ internal sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         b.ToTable("Companies"); b.HasKey(x => x.Id); b.HasIndex(x => x.OwnerUserId).IsUnique(); b.HasIndex(x => x.Name);
         b.Property(x => x.Name).HasMaxLength(160).IsRequired(); b.Property(x => x.Location).HasMaxLength(120).IsRequired();
         b.Property(x => x.Industry).HasMaxLength(100).IsRequired(); b.Property(x => x.Description).HasMaxLength(2000).IsRequired();
-        b.Property(x => x.WebsiteUrl).HasMaxLength(300); b.Property(x => x.ReviewStatus).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.WebsiteUrl).HasMaxLength(300); b.Property(x => x.ContactPhone).HasMaxLength(40); b.Property(x => x.ReviewStatus).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.ReviewReason).HasMaxLength(500); b.Property(x => x.CreatedAt).HasColumnType("datetimeoffset");
         b.HasOne<ApplicationUser>().WithOne().HasForeignKey<Company>(x => x.OwnerUserId).OnDelete(DeleteBehavior.Cascade);
     }
@@ -116,6 +116,17 @@ internal sealed class ExperienceConfiguration : IEntityTypeConfiguration<Experie
         b.Property(x => x.JobTitle).HasMaxLength(120).IsRequired(); b.Property(x => x.Description).HasMaxLength(2000).IsRequired();
         b.Property(x => x.StartDate).HasColumnType("date"); b.Property(x => x.EndDate).HasColumnType("date"); b.HasIndex(x => x.ProfileId);
         b.HasOne<JobSeekerProfile>().WithMany(x => x.Experiences).HasForeignKey(x => x.ProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
+{
+    public void Configure(EntityTypeBuilder<Project> b)
+    {
+        b.ToTable("Projects"); b.HasKey(x => x.Id); b.Property(x => x.Title).HasMaxLength(160).IsRequired();
+        b.Property(x => x.Description).HasMaxLength(2000).IsRequired(); b.Property(x => x.Url).HasMaxLength(300);
+        b.Property(x => x.CreatedAt).HasColumnType("datetimeoffset"); b.HasIndex(x => x.ProfileId);
+        b.HasOne<JobSeekerProfile>().WithMany(x => x.Projects).HasForeignKey(x => x.ProfileId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

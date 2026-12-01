@@ -1,5 +1,5 @@
 import { apiBlob, apiRequest, type ApiRequestOptions } from './client'
-import type { Application, Education, EducationRequest, Experience, ExperienceRequest, Page, Profile, ProfileUpdate, Resume, ResumeRequest, SavedJob, StudentUniversityReferral, UniversityRecommendation, UserSkill, UserSkillRequest } from './contracts'
+import type { Application, Education, EducationRequest, Experience, ExperienceRequest, Page, Profile, Project, ProjectRequest, ProfileUpdate, Resume, ResumeRequest, SavedJob, StudentUniversityReferral, UniversityRecommendation, UserSkill, UserSkillRequest } from './contracts'
 
 const root = '/api/v1/seeker'
 const json = (method: string, body?: unknown): ApiRequestOptions => ({ method, ...(body === undefined ? {} : { body }) })
@@ -11,6 +11,10 @@ export const seekerApi = {
   addEducation: (data: EducationRequest) => apiRequest<Education>(`${root}/education`, json('POST', data)),
   updateEducation: (id: string, data: EducationRequest) => apiRequest<Education>(`${root}/education/${id}`, json('PUT', data)),
   deleteEducation: (id: string) => apiRequest<void>(`${root}/education/${id}`, json('DELETE')),
+  projects: () => apiRequest<Project[]>(`${root}/projects`),
+  addProject: (data: ProjectRequest) => apiRequest<Project>(`${root}/projects`, json('POST', data)),
+  updateProject: (id: string, data: ProjectRequest) => apiRequest<Project>(`${root}/projects/${id}`, json('PUT', data)),
+  deleteProject: (id: string) => apiRequest<void>(`${root}/projects/${id}`, json('DELETE')),
   experience: () => apiRequest<Experience[]>(`${root}/experience`),
   addExperience: (data: ExperienceRequest) => apiRequest<Experience>(`${root}/experience`, json('POST', data)),
   updateExperience: (id: string, data: ExperienceRequest) => apiRequest<Experience>(`${root}/experience/${id}`, json('PUT', data)),

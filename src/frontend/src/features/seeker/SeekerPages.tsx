@@ -5,7 +5,7 @@ import { ArrowLeft, Bookmark, Download, FileText, Pencil, Plus, Sparkles, Trash2
 import { jobsApi } from '@/api/jobs'
 import { seekerApi } from '@/api/seeker'
 import type { ProfileUpdate, ResumeContent, ResumeRequest, UserSkillRequest } from '@/api/contracts'
-import { profileSchema, educationSchema, experienceSchema, resumeSchema } from '@/features/forms/schemas'
+import { profileSchema, educationSchema, experienceSchema, projectSchema, resumeSchema } from '@/features/forms/schemas'
 import { useAuth } from '@/features/auth/useAuth'
 import { Button, EmptyState, ErrorState, Field, InlineError, Loading, Notice, PageTitle, SelectInput, StatusBadge, TextArea, TextInput } from '@/components/ui'
 import { JobList, JourneyPath } from '@/features/jobs/PublicJobs'
@@ -15,6 +15,7 @@ import { formatDate, saveBlob } from '@/lib/format'
 const profileKey = ['seeker-profile'] as const
 const educationKey = ['seeker-education'] as const
 const experienceKey = ['seeker-experience'] as const
+const projectsKey = ['seeker-projects'] as const
 const skillsKey = ['seeker-skills'] as const
 const applicationsKey = ['seeker-applications'] as const
 const resumesKey = ['seeker-resumes'] as const
@@ -74,6 +75,12 @@ export function SeekerProfile() {
   const education = useQuery({ queryKey: educationKey, queryFn: seekerApi.education })
   const experience = useQuery({ queryKey: experienceKey, queryFn: seekerApi.experience })
   const skills = useQuery({ queryKey: skillsKey, queryFn: seekerApi.skills })
+  const projects = useQuery({ queryKey: projectsKey, queryFn: seekerApi.projects })
+  const addProject = useMutation({ mutationFn: seekerApi.addProject, onSuccess: async () => { await client.invalidateQueries({ queryKey: projectsKey }) } })
+  const updateProject = useMutation({ mutationFn: ({ id, data }: { id: string; data: Parameters<typeof seekerApi.addProject>[0] }) => seekerApi.updateProject(id, data), onSuccess: async () => { await client.invalidateQueries({ queryKey: projectsKey }) } })
+  const deleteProject = useMutation({ mutationFn: seekerApi.deleteProject, onSuccess: async () => { await client.invalidateQueries({ queryKey: projectsKey } ) } })
+  const [editingProject, setEditingProject] = useState('')
+  const [projectError, setProjectError] = useState<unknown>(null)
   const universities = useQuery({ queryKey: ['public-universities'], queryFn: jobsApi.universities })
   const catalog = useQuery({ queryKey: ['public-skills'], queryFn: jobsApi.skills })
   const [profileSaved, setProfileSaved] = useState(false)
@@ -137,6 +144,16 @@ export function SeekerProfile() {
     else addExperience.mutate(parsed.data, { onSuccess: () => formElement.reset() })
   }
 
+  async function submitProject(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setProjectError(null)
+    const formElement = event.currentTarget
+    const values = new FormData(formElement)
+    const parsed = projectSchema.safeParse({ title: values.get('title'), description: values.get('description'), url: String(values.get('url') ?? '').trim() })
+    if (!parsed.success) { setProjectError(new Error('أكمل اسم المشروع ووصفه، وتأكد أن الرابط يبدأ بـ https://')); return }
+    if (editingProject) updateProject.mutate({ id: editingProject, data: parsed.data }, { onSuccess: () => { formElement.reset(); setEditingProject('') } })
+    else addProject.mutate(parsed.data, { onSuccess: () => formElement.reset() })
+  }
+
   async function addSkill(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSkillError(null)
     if (!selectedSkill || skills.data?.some((item) => item.skillId === selectedSkill)) return
@@ -155,6 +172,7 @@ export function SeekerProfile() {
   if (!item) return <main className="content-wrap"><Loading /></main>
   const educationEdit = education.data?.find((entry) => entry.id === editingEducation)
   const experienceEdit = experience.data?.find((entry) => entry.id === editingExperience)
+  const projectEdit = projects.data?.find((entry) => entry.id === editingProject)
   return <main className="content-wrap"><PageTitle title="ملفي المهني" description="احتفظ ببياناتك وخبراتك ومهاراتك محدثة لتقديم صورة واضحة عن مسارك." />
     <section className="form-section"><h2>البيانات المهنية</h2><p>بيانات التواصل الأساسية مرتبطة بحسابك ولا تظهر إلا ضمن الطلبات التي ترسلها.</p><form className="stack-form" onSubmit={(event) => void saveProfile(event)}>
       <div className="two-col-form"><Field label="المسمى المهني"><TextInput name="headline" defaultValue={item.headline ?? ''} maxLength={120} placeholder="مثال: خريج هندسة برمجيات" /></Field><Field label="الموقع"><TextInput name="location" defaultValue={item.location ?? ''} maxLength={120} placeholder="المدينة" /></Field></div>
@@ -172,6 +190,9 @@ export function SeekerProfile() {
     <section className="form-section"><h2>الخبرة العملية</h2>{experience.isPending ? <Loading /> : experience.isError ? <ErrorState error={experience.error} onRetry={() => void experience.refetch()} /> : experience.data?.length ? <div className="record-list">{experience.data.map((entry) => <div className="record-row" key={entry.id}><div><strong>{entry.jobTitle} · {entry.employerName}</strong><p>{formatDate(entry.startDate)} – {entry.isCurrent ? 'حتى الآن' : formatDate(entry.endDate)}</p><p>{entry.description}</p></div><div className="record-actions"><button className="icon-button" aria-label={`تعديل ${entry.jobTitle}`} onClick={() => setEditingExperience(entry.id)}><Pencil size={16} /></button><button className="icon-button danger-icon" aria-label={`حذف ${entry.jobTitle}`} onClick={() => { if (window.confirm('حذف سجل الخبرة؟')) deleteExperience.mutate(entry.id) }}><Trash2 size={17} /></button></div></div>)}</div> : <p className="muted-copy">لم تضف خبرة عملية بعد. يمكنك إضافة التدريب والمشروعات العملية.</p>}
       <form className="compact-form" key={editingExperience || 'new-experience'} onSubmit={(event) => void submitExperience(event)}><div className="two-col-form"><Field label="جهة العمل"><TextInput name="employerName" defaultValue={experienceEdit?.employerName} required maxLength={160} /></Field><Field label="المسمى الوظيفي"><TextInput name="jobTitle" defaultValue={experienceEdit?.jobTitle} required maxLength={120} /></Field><Field label="من"><TextInput type="date" name="startDate" defaultValue={experienceEdit?.startDate} required /></Field><Field label="حتى"><TextInput type="date" name="endDate" defaultValue={experienceEdit?.endDate ?? ''} /></Field></div><Field label="المهام والإنجازات"><TextArea name="description" defaultValue={experienceEdit?.description} rows={3} maxLength={2000} required /></Field><label className="consent-field"><input type="checkbox" name="isCurrent" defaultChecked={experienceEdit?.isCurrent ?? false} /><span>أعمل هنا حاليًا</span></label><InlineError error={experienceError ?? addExperience.error ?? updateExperience.error} /><div className="form-buttons"><Button variant="secondary" busy={addExperience.isPending || updateExperience.isPending}>{editingExperience ? 'حفظ سجل الخبرة' : <><Plus size={16} /> إضافة خبرة</>}</Button>{editingExperience && <Button type="button" variant="quiet" onClick={() => setEditingExperience('')}>إلغاء التعديل</Button>}</div></form>
     </section></div>
+    <section id="projects" className="form-section"><h2>المشاريع</h2><p>أضف مشاريعك الدراسية أو الشخصية. تظهر للشركة عندما تفتح ملفك من طلب التقديم.</p>{projects.isPending ? <Loading /> : projects.isError ? <ErrorState error={projects.error} onRetry={() => void projects.refetch()} /> : projects.data?.length ? <div className="record-list">{projects.data.map((entry) => <div className="record-row" key={entry.id}><div><strong>{entry.title}</strong><p>{entry.description}</p>{entry.url && <a href={entry.url} target="_blank" rel="noopener noreferrer" dir="ltr">{entry.url}</a>}</div><div className="record-actions"><button type="button" className="icon-button" aria-label={`تعديل ${entry.title}`} onClick={() => setEditingProject(entry.id)}><Pencil size={16} /></button><button type="button" className="icon-button danger-icon" aria-label={`حذف ${entry.title}`} onClick={() => { if (window.confirm('حذف المشروع؟')) deleteProject.mutate(entry.id) }}><Trash2 size={17} /></button></div></div>)}</div> : <p className="muted-copy">لم تضف مشاريع بعد.</p>}
+      <form className="compact-form" key={editingProject || 'new-project'} onSubmit={(event) => void submitProject(event)}><div className="two-col-form"><Field label="اسم المشروع"><TextInput name="title" defaultValue={projectEdit?.title} required maxLength={160} /></Field><Field label="رابط المشروع (اختياري)"><TextInput type="url" name="url" defaultValue={projectEdit?.url ?? ''} dir="ltr" maxLength={300} placeholder="https://github.com/..." /></Field></div><Field label="وصف المشروع"><TextArea name="description" defaultValue={projectEdit?.description} rows={3} maxLength={2000} required /></Field><InlineError error={projectError ?? addProject.error ?? updateProject.error ?? deleteProject.error} /><div className="form-buttons"><Button variant="secondary" busy={addProject.isPending || updateProject.isPending}>{editingProject ? 'حفظ المشروع' : <><Plus size={16} /> إضافة مشروع</>}</Button>{editingProject && <Button type="button" variant="quiet" onClick={() => setEditingProject('')}>إلغاء التعديل</Button>}</div></form>
+    </section>
     <section id="skills" className="form-section"><h2>مهاراتي</h2><p>أضف المهارات التي تمتلكها. تستخدم المنصة المهارات المشتركة لشرح مدى توافق الفرص.</p>{skills.data?.length ? <div className="skill-records">{skills.data.map((skill) => <div className="skill-record" key={skill.skillId}><div><strong>{skill.name}</strong><span>{skill.proficiency === 'beginner' ? 'مبتدئ' : skill.proficiency === 'intermediate' ? 'متوسط' : skill.proficiency === 'advanced' ? 'متقدم' : 'خبير'} · {skill.yearsOfExperience} سنة</span></div><button className="icon-button danger-icon" aria-label={`حذف مهارة ${skill.name}`} onClick={() => void removeSkill(skill.skillId)}><Trash2 size={16} /></button></div>)}</div> : <p className="muted-copy">أضف مهارتك الأولى لعرض فرص أقرب إلى خبرتك.</p>}
       <form className="skill-form" onSubmit={(event) => void addSkill(event)}><Field label="المهارة"><SelectInput value={selectedSkill} onChange={(event) => setSelectedSkill(event.target.value)} required><option value="">اختر مهارة</option>{catalog.data?.filter((skill) => !skills.data?.some((entry) => entry.skillId === skill.id)).map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</SelectInput></Field><Field label="مستوى الإتقان"><SelectInput value={proficiency} onChange={(event) => setProficiency(event.target.value as typeof proficiency)}><option value="beginner">مبتدئ</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option><option value="expert">خبير</option></SelectInput></Field><Field label="سنوات الخبرة"><TextInput type="number" min="0" max="60" step="0.5" value={years} onChange={(event) => setYears(event.target.value)} required /></Field><Button type="submit" variant="secondary" busy={replaceSkills.isPending}><Plus size={16} /> إضافة المهارة</Button></form><InlineError error={skillError ?? replaceSkills.error} />
     </section>

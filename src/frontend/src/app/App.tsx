@@ -22,6 +22,7 @@ const NotificationsPage = lazy(() => import('@/features/notifications/Notificati
 const RecruiterDashboard = lazy(() => import('@/features/recruiter/RecruiterPages').then((module) => ({ default: module.RecruiterDashboard })))
 const RecruiterJobs = lazy(() => import('@/features/recruiter/RecruiterPages').then((module) => ({ default: module.RecruiterJobs })))
 const RecruiterApplicants = lazy(() => import('@/features/recruiter/RecruiterPages').then((module) => ({ default: module.RecruiterApplicants })))
+const RecruiterApplicantProfile = lazy(() => import('@/features/recruiter/RecruiterPages').then((module) => ({ default: module.RecruiterApplicantProfile })))
 const RecruiterUniversityReferrals = lazy(() => import('@/features/recruiter/RecruiterPages').then((module) => ({ default: module.RecruiterUniversityReferrals })))
 const AdminDashboard = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminDashboard })))
 const AdminCompanies = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminCompanies })))
@@ -72,6 +73,7 @@ export function App() {
             <Route path="/recruiter" element={<RecruiterDashboard />} />
             <Route path="/recruiter/jobs" element={<RecruiterJobs />} />
             <Route path="/recruiter/jobs/:jobId/applicants" element={<RecruiterApplicants />} />
+            <Route path="/recruiter/applications/:applicationId/profile" element={<RecruiterApplicantProfile />} />
             <Route path="/recruiter/referrals" element={<RecruiterUniversityReferrals />} />
           </Route>
           <Route element={<Protected roles={['Admin']} />}>

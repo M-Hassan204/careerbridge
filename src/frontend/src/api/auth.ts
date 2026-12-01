@@ -2,7 +2,7 @@ import { apiRequest, invalidateCsrfToken } from './client'
 import type { User } from './contracts'
 
 export interface SeekerRegistration { email: string; password: string; firstName: string; lastName: string }
-export interface RecruiterRegistration extends SeekerRegistration { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string | null }
+export interface RecruiterRegistration extends SeekerRegistration { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string | null; contactPhone: string | null }
 
 export const authApi = {
   me: () => apiRequest<User>('/api/v1/auth/me'),

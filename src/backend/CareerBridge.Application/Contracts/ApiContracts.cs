@@ -6,7 +6,7 @@ public sealed record UserDto(Guid Id, string Email, string FirstName, string Las
 public sealed record UserSummaryDto(Guid Id, string Email, string FirstName, string LastName, bool IsSuspended, IReadOnlyList<string> Roles);
 public sealed record RegisterJobSeekerRequest(string Email, string Password, string FirstName, string LastName);
 public sealed record RegisterRecruiterRequest(string Email, string Password, string FirstName, string LastName,
-    string CompanyName, string CompanyLocation, string Industry, string CompanyDescription, string? WebsiteUrl);
+    string CompanyName, string CompanyLocation, string Industry, string CompanyDescription, string? WebsiteUrl, string? ContactPhone = null);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record LoginResponse(UserDto User);
 
@@ -42,6 +42,12 @@ public sealed record EducationRequest(string Institution, string Degree, string 
 public sealed record EducationDto(Guid Id, string Institution, string Degree, string FieldOfStudy, DateOnly StartDate, DateOnly? EndDate);
 public sealed record ExperienceRequest(string EmployerName, string JobTitle, string Description, DateOnly StartDate, DateOnly? EndDate, bool IsCurrent);
 public sealed record ExperienceDto(Guid Id, string EmployerName, string JobTitle, string Description, DateOnly StartDate, DateOnly? EndDate, bool IsCurrent);
+public sealed record ProjectRequest(string Title, string Description, string? Url);
+public sealed record ProjectDto(Guid Id, string Title, string Description, string? Url);
+public sealed record ApplicantProfileDto(Guid ApplicationId, Guid ProfileId, string FirstName, string LastName, string Email,
+    string? Headline, string? Summary, string? Location, ApplicationStatus Status, DateTimeOffset AppliedAt, Guid? ResumeId,
+    IReadOnlyList<EducationDto> Education, IReadOnlyList<ExperienceDto> Experience, IReadOnlyList<UserSkillDto> Skills,
+    IReadOnlyList<ProjectDto> Projects);
 public sealed record UserSkillRequest(Guid SkillId, ProficiencyLevel Proficiency, decimal YearsOfExperience);
 public sealed record UserSkillDto(Guid SkillId, string Name, ProficiencyLevel Proficiency, decimal YearsOfExperience);
 public sealed record SkillDto(Guid Id, string Name, bool IsActive = true);
@@ -61,9 +67,9 @@ public sealed record ApplicantDto(Guid Id, Guid ProfileId, string FirstName, str
     string? Location, ApplicationStatus Status, DateTimeOffset AppliedAt, string? CoverLetter, Guid? ResumeId, string? ResumeTitle);
 public sealed record RecommendationDto(JobListItemDto Job, int? Score, IReadOnlyList<string> MatchedSkills, IReadOnlyList<string> MissingSkills);
 
-public sealed record CompanyRequest(string Name, string Location, string Industry, string Description, string? WebsiteUrl);
+public sealed record CompanyRequest(string Name, string Location, string Industry, string Description, string? WebsiteUrl, string? ContactPhone = null);
 public sealed record CompanyDto(Guid Id, string Name, string Location, string Industry, string Description, string? WebsiteUrl,
-    string ReviewStatus, string? ReviewReason);
+    string ReviewStatus, string? ReviewReason, string? ContactPhone = null);
 public sealed record ReviewRequest(bool Approve, string? Reason);
 public sealed record UniversityRequest(string Name, string Location, string Slug, bool IsActive = true);
 public sealed record UniversityDto(Guid Id, string Name, string Location, string Slug, bool IsActive);
