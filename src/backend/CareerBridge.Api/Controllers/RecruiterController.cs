@@ -61,6 +61,10 @@ public sealed class RecruiterController(RecruiterService recruiter) : ApiControl
         return NoContent();
     }
 
+    [HttpGet("applications/{applicationId:guid}/profile")]
+    public async Task<ActionResult<ApplicantProfileDto>> ApplicantProfile(Guid applicationId, CancellationToken ct) =>
+        Ok(await recruiter.ApplicantProfileAsync(CurrentUserId, applicationId, ct));
+
     [HttpGet("applications/{applicationId:guid}/resume")]
     public async Task<IActionResult> ApplicantResume(Guid applicationId, [FromQuery] string? lang, CancellationToken ct)
     {
