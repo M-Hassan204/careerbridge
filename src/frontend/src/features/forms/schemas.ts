@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 const requiredText = (max: number) => z.string().trim().min(1).max(max)
 const optionalText = (max: number) => z.string().trim().max(max).nullable()
+const phoneField = z.union([z.string().trim().regex(/^\+?[\d\s()-]{7,40}$/), z.literal('')]).optional().transform((value) => value || null)
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
 
 export const credentialsSchema = z.object({
@@ -22,6 +23,7 @@ export const recruiterRegistrationSchema = registrationSchema.extend({
   companyLocation: requiredText(120),
   industry: requiredText(100),
   companyDescription: requiredText(2000),
+  contactPhone: phoneField,
   websiteUrl: z.union([z.url().max(300), z.literal('')]).transform((value) => value || null),
 })
 
@@ -55,6 +57,12 @@ export const educationSchema = z.object({
   if (value.endDate && value.endDate < value.startDate) {
     context.addIssue({ code: 'custom', path: ['endDate'], message: 'endDateBeforeStart' })
   }
+})
+
+export const projectSchema = z.object({
+  title: requiredText(160),
+  description: requiredText(2000),
+  url: z.union([z.url().max(300), z.literal('')]).transform((value) => value || null),
 })
 
 export const experienceSchema = z.object({
@@ -103,6 +111,7 @@ export const companySchema = z.object({
   location: requiredText(120),
   industry: requiredText(100),
   description: requiredText(2000),
+  contactPhone: phoneField,
   websiteUrl: z.union([z.url().max(300), z.literal('')]).transform((value) => value || null),
 })
 
