@@ -123,6 +123,37 @@ public sealed class ProfileService(IApplicationDbContext db, IIdentityGateway id
         db.Experiences.Remove(item); await db.SaveChangesAsync(ct);
     }
 
+    public async Task<IReadOnlyList<ProjectDto>> GetProjectsAsync(Guid userId, CancellationToken ct)
+    {
+        var profileId = await ProfileId(userId, ct);
+        return await db.Projects.AsNoTracking().Where(x => x.ProfileId == profileId).OrderByDescending(x => x.CreatedAt)
+            .Select(x => new ProjectDto(x.Id, x.Title, x.Description, x.Url)).ToListAsync(ct);
+    }
+
+    public async Task<ProjectDto> AddProjectAsync(Guid userId, ProjectRequest request, CancellationToken ct)
+    {
+        var profileId = await ProfileId(userId, ct);
+        if (await db.Projects.CountAsync(x => x.ProfileId == profileId, ct) >= 30)
+            throw AppException.BadRequest("too_many_projects", "يمكنك إضافة 30 مشروعًا كحد أقصى.");
+        var item = new Project(profileId, request.Title, request.Description, request.Url);
+        db.Projects.Add(item); await db.SaveChangesAsync(ct); return Map(item);
+    }
+
+    public async Task<ProjectDto> UpdateProjectAsync(Guid userId, Guid id, ProjectRequest request, CancellationToken ct)
+    {
+        var profileId = await ProfileId(userId, ct);
+        var item = await db.Projects.SingleOrDefaultAsync(x => x.Id == id && x.ProfileId == profileId, ct) ?? throw AppException.NotFound();
+        item.Update(request.Title, request.Description, request.Url);
+        await db.SaveChangesAsync(ct); return Map(item);
+    }
+
+    public async Task DeleteProjectAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var profileId = await ProfileId(userId, ct);
+        var item = await db.Projects.SingleOrDefaultAsync(x => x.Id == id && x.ProfileId == profileId, ct) ?? throw AppException.NotFound();
+        db.Projects.Remove(item); await db.SaveChangesAsync(ct);
+    }
+
     public async Task<IReadOnlyList<UserSkillDto>> GetSkillsAsync(Guid userId, CancellationToken ct)
     {
         var profileId = await ProfileId(userId, ct);
@@ -156,5 +187,6 @@ public sealed class ProfileService(IApplicationDbContext db, IIdentityGateway id
         p.UniversityAffiliationStatus, p.UniversityRequestedAt, p.UniversityReviewedAt, p.UniversityReviewNote,
         p.UniversityReferralConsent);
     private static EducationDto Map(Education x) => new(x.Id, x.Institution, x.Degree, x.FieldOfStudy, x.StartDate, x.EndDate);
+    private static ProjectDto Map(Project x) => new(x.Id, x.Title, x.Description, x.Url);
     private static ExperienceDto Map(Experience x) => new(x.Id, x.EmployerName, x.JobTitle, x.Description, x.StartDate, x.EndDate, x.IsCurrent);
 }
