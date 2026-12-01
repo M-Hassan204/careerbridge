@@ -112,6 +112,9 @@ export interface Education { id: string; institution: string; degree: string; fi
 export type EducationRequest = Omit<Education, 'id'>
 export interface Experience { id: string; employerName: string; jobTitle: string; description: string; startDate: string; endDate: string | null; isCurrent: boolean }
 export type ExperienceRequest = Omit<Experience, 'id'>
+export interface Project { id: string; title: string; description: string; url: string | null }
+export type ProjectRequest = Omit<Project, 'id'>
+export interface ApplicantProfile { applicationId: string; profileId: string; firstName: string; lastName: string; email: string; headline: string | null; summary: string | null; location: string | null; status: ApplicationStatus; appliedAt: string; resumeId: string | null; education: Education[]; experience: Experience[]; skills: UserSkill[]; projects: Project[] }
 export interface UserSkill { skillId: string; name: string; proficiency: ProficiencyLevel; yearsOfExperience: number }
 export interface UserSkillRequest { skillId: string; proficiency: ProficiencyLevel; yearsOfExperience: number }
 export interface ResumeEducation { institution: string; degree: string; fieldOfStudy: string; period: string }
@@ -122,8 +125,8 @@ export interface ResumeRequest { title: string; content: ResumeContent; isDefaul
 export interface Application { id: string; jobId: string; jobTitle: string; companyName: string; status: ApplicationStatus; appliedAt: string; updatedAt: string; coverLetter: string | null; resumeId: string | null }
 export interface Applicant { id: string; profileId: string; firstName: string; lastName: string; email: string; headline: string | null; location: string | null; status: ApplicationStatus; appliedAt: string; coverLetter: string | null; resumeId: string | null; resumeTitle: string | null }
 
-export interface Company { id: string; name: string; location: string; industry: string; description: string; websiteUrl: string | null; reviewStatus: string; reviewReason: string | null }
-export interface CompanyRequest { name: string; location: string; industry: string; description: string; websiteUrl: string | null }
+export interface Company { id: string; name: string; location: string; industry: string; description: string; websiteUrl: string | null; contactPhone: string | null; reviewStatus: string; reviewReason: string | null }
+export interface CompanyRequest { name: string; location: string; industry: string; description: string; websiteUrl: string | null; contactPhone: string | null }
 export interface ReviewRequest { approve: boolean; reason: string | null }
 export interface UniversityRecommendation { id: string; jobId: string; jobTitle: string; companyName: string; recommendedAt: string; universityName: string }
 export interface UniversityStudent { profileId: string; firstName: string; lastName: string; email: string; headline: string | null; location: string | null; universityStudentId: string | null; affiliationStatus: UniversityAffiliationStatus; requestedAt: string | null; reviewedAt: string | null; reviewNote: string | null; canReceiveReferral: boolean; skills: string[] }
