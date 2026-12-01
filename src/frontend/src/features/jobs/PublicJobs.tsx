@@ -45,7 +45,6 @@ export function JourneyPath({ active = 0 }: { active?: number }) {
   ]
   return <ol className="journey-path" aria-label="خطوات الرحلة المهنية">{steps.map((step, index) => <li key={step.label} className={index <= active ? 'is-complete' : ''}><Link className="journey-step" to={step.to} aria-current={index === active ? 'step' : undefined}><span className="journey-node">{index < active ? '✓' : index + 1}</span><span>{step.label}</span></Link>{index < steps.length - 1 && <span className="journey-connector" aria-hidden="true" />}</li>)}</ol>
 }
-
 export function JobsPage() {
   const { user } = useAuth()
   const viewerKey = user?.roles.includes('JobSeeker') ? user.id : 'public'
@@ -60,35 +59,86 @@ export function JobsPage() {
     page: Number(searchParams.get('page') ?? '1'),
     pageSize: 12,
   }), [searchParams])
+
   const [search, setSearch] = useState(query.search ?? '')
+  const [selectedCategoryId, setSelectedCategoryId] = useState(query.categoryId ?? '')
+  const [selectedSkillId, setSelectedSkillId] = useState(query.skillId ?? '')
+
   const { data: categories = [] } = useQuery({ queryKey: ['job-categories'], queryFn: jobsApi.categories })
-  const { data: skills = [] } = useQuery({ queryKey: ['public-skills'], queryFn: jobsApi.skills })
+  const { data: skills = [] } = useQuery({ queryKey: ['public-skills'], queryFn: () => jobsApi.skills() })
   const { data, isPending, isError, error, refetch } = useQuery({ queryKey: [...queryKey, viewerKey, query], queryFn: () => jobsApi.search(query) })
+
+  const filteredSkills = useMemo(() => {
+    const byCategory = selectedCategoryId
+      ? skills.filter((skill) => skill.categoryId === selectedCategoryId)
+      : skills
+
+    // منع أي تكرار في الاسم عند عرض كل التخصصات
+    const seen = new Set<string>()
+    return byCategory.filter((skill) => {
+      const key = skill.name.trim().toLowerCase()
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }, [skills, selectedCategoryId])
+
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const next = new URLSearchParams()
-    for (const key of ['categoryId', 'location', 'type', 'workMode', 'skillId']) {
+    for (const key of ['location', 'type', 'workMode']) {
       const value = String(form.get(key) ?? '')
       if (value) next.set(key, value)
     }
+    if (selectedCategoryId) next.set('categoryId', selectedCategoryId)
+    if (selectedSkillId) next.set('skillId', selectedSkillId)
     if (search.trim()) next.set('search', search.trim())
     setSearchParams(next)
   }
+
+  const clearFilters = () => {
+    setSearch('')
+    setSelectedCategoryId('')
+    setSelectedSkillId('')
+    setSearchParams(new URLSearchParams())
+  }
+
   return <main className="content-wrap">
     <PageTitle title="الوظائف والتدريبات" description="ابحث في الفرص التي اجتازت مراجعة المنصة. حدّد الفلاتر ثم اضغط بحث لعرض النتائج." />
     <div className="jobs-journey"><JourneyPath /></div>
     <form className="job-search-form" onSubmit={applyFilters}>
       <Field label="المسمى الوظيفي أو المهارة"><div className="search-control"><Search size={18} aria-hidden="true" /><TextInput value={search} onChange={(event) => setSearch(event.target.value)} name="search" placeholder="مثال: محلل بيانات" /></div></Field>
-      <Field label="التخصص"><SelectInput name="categoryId" defaultValue={query.categoryId ?? ''}><option value="">كل التخصصات</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput></Field>
+      <Field label="التخصص">
+        <SelectInput
+          name="categoryId"
+          value={selectedCategoryId}
+          onChange={(event) => {
+            setSelectedCategoryId(event.target.value)
+            setSelectedSkillId('')
+          }}
+        >
+          <option value="">كل التخصصات</option>
+          {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </SelectInput>
+      </Field>
       <Field label="نوع الفرصة"><SelectInput name="type" defaultValue={query.type ?? ''}><option value="">الكل</option><option value="job">وظيفة</option><option value="internship">تدريب</option></SelectInput></Field>
       <Field label="نمط العمل"><SelectInput name="workMode" defaultValue={query.workMode ?? ''}><option value="">الكل</option><option value="onSite">من مقر الشركة</option><option value="hybrid">هجين</option><option value="remote">عن بُعد</option></SelectInput></Field>
-      <Field label="المهارة"><SelectInput name="skillId" defaultValue={query.skillId ?? ''}><option value="">كل المهارات</option>{skills.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</SelectInput></Field>
+      <Field label="المهارة">
+        <SelectInput
+          name="skillId"
+          value={selectedSkillId}
+          onChange={(event) => setSelectedSkillId(event.target.value)}
+        >
+          <option value="">كل المهارات</option>
+          {filteredSkills.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
+        </SelectInput>
+      </Field>
       <Field label="الموقع"><TextInput name="location" defaultValue={query.location ?? ''} placeholder="القاهرة، الجيزة…" /></Field>
-      <div className="search-actions"><Button type="submit"><Search size={16} /> بحث</Button><button className="text-link" type="button" onClick={() => { setSearch(''); setSearchParams(new URLSearchParams()) }}>مسح الفلاتر</button></div>
+      <div className="search-actions"><Button type="submit"><Search size={16} /> بحث</Button><button className="text-link" type="button" onClick={clearFilters}>مسح الفلاتر</button></div>
     </form>
     <div className="results-heading"><h2>نتائج البحث</h2>{!isPending && !isError && <span>{data.totalCount} فرصة</span>}</div>
-    {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <><JobList jobs={data.items} /><Pagination page={data.page} pageSize={data.pageSize} total={data.totalCount} onPage={(page) => { const next = new URLSearchParams(searchParams); next.set('page', String(page)); setSearchParams(next) }} /></> : <EmptyState title="لا توجد نتائج بهذه الفلاتر" body="جرّب كلمة بحث مختلفة أو امسح بعض الفلاتر لعرض فرص أكثر." action={<button className="button button-secondary" onClick={() => { setSearch(''); setSearchParams(new URLSearchParams()) }}>مسح الفلاتر</button>} />}
+    {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <><JobList jobs={data.items} /><Pagination page={data.page} pageSize={data.pageSize} total={data.totalCount} onPage={(page) => { const next = new URLSearchParams(searchParams); next.set('page', String(page)); setSearchParams(next) }} /></> : <EmptyState title="لا توجد نتائج بهذه الفلاتر" body="جرّب كلمة بحث مختلفة أو امسح بعض الفلاتر لعرض فرص أكثر." action={<button className="button button-secondary" onClick={clearFilters}>مسح الفلاتر</button>} />}
   </main>
 }
 

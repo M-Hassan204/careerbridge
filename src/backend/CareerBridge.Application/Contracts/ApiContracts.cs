@@ -44,7 +44,7 @@ public sealed record ExperienceRequest(string EmployerName, string JobTitle, str
 public sealed record ExperienceDto(Guid Id, string EmployerName, string JobTitle, string Description, DateOnly StartDate, DateOnly? EndDate, bool IsCurrent);
 public sealed record UserSkillRequest(Guid SkillId, ProficiencyLevel Proficiency, decimal YearsOfExperience);
 public sealed record UserSkillDto(Guid SkillId, string Name, ProficiencyLevel Proficiency, decimal YearsOfExperience);
-public sealed record SkillDto(Guid Id, string Name, bool IsActive = true);
+public sealed record SkillDto(Guid Id, string Name, Guid CategoryId, bool IsActive = true);
 public sealed record CategoryDto(Guid Id, string Name, string Slug, bool IsActive = true);
 
 public sealed record ResumeEducation(string Institution, string Degree, string FieldOfStudy, string Period);
@@ -88,6 +88,6 @@ public sealed record StudentUniversityReferralDto(Guid Id, Guid JobId, string Jo
     string UniversityName, DateTimeOffset SentAt, UniversityReferralStatus Status, string? RecruiterReason,
     Guid? ApplicationId, bool JobAvailable);
 public sealed record CategoryRequest(string Name, string Slug, bool IsActive = true);
-public sealed record SkillAdminRequest(string Name, bool IsActive = true);
+public sealed record SkillAdminRequest(string Name, Guid CategoryId, bool IsActive = true);
 public sealed record SuspensionRequest(bool Suspended);
 public sealed record AdminOverviewDto(int PendingCompanies, int PendingJobs, int PublishedJobs, int ActiveUniversities);

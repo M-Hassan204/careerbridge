@@ -75,7 +75,7 @@ export function SeekerProfile() {
   const experience = useQuery({ queryKey: experienceKey, queryFn: seekerApi.experience })
   const skills = useQuery({ queryKey: skillsKey, queryFn: seekerApi.skills })
   const universities = useQuery({ queryKey: ['public-universities'], queryFn: jobsApi.universities })
-  const catalog = useQuery({ queryKey: ['public-skills'], queryFn: jobsApi.skills })
+  const catalog = useQuery({ queryKey: ['public-skills'], queryFn: () => jobsApi.skills() })
   const [profileSaved, setProfileSaved] = useState(false)
   const profileMutation = useMutation({ mutationFn: (data: ProfileUpdate) => seekerApi.updateProfile(data), onSuccess: async () => { setProfileSaved(true); await client.invalidateQueries({ queryKey: profileKey }) } })
   const addEducation = useMutation({ mutationFn: seekerApi.addEducation, onSuccess: async () => { await client.invalidateQueries({ queryKey: educationKey }) } })

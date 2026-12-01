@@ -113,25 +113,48 @@ public sealed class AdminService(IApplicationDbContext db, IIdentityGateway iden
         try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_category", "رابط التصنيف مستخدم بالفعل."); }
         return new CategoryDto(category.Id, category.Name, category.Slug, category.IsActive);
     }
+    public async Task<IReadOnlyList<SkillDto>> AllSkillsAsync(CancellationToken ct) =>
+        await db.Skills.AsNoTracking()
+            .OrderBy(x => x.Name)
+            .Select(x => new SkillDto(x.Id, x.Name, x.CategoryId, x.IsActive))
+            .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<SkillDto>> AllSkillsAsync(CancellationToken ct) => await db.Skills.AsNoTracking().OrderBy(x => x.Name)
-        .Select(x => new SkillDto(x.Id, x.Name, x.IsActive)).ToListAsync(ct);
-
-    public async Task<SkillDto> CreateSkillAsync(string name, CancellationToken ct)
+    public async Task<SkillDto> CreateSkillAsync(string name, Guid categoryId, CancellationToken ct)
     {
-        var skill = new Skill(name); db.Skills.Add(skill);
-        try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_skill", "المهارة موجودة بالفعل."); }
-        return new SkillDto(skill.Id, skill.Name, skill.IsActive);
+        if (!await db.Categories.AnyAsync(x => x.Id == categoryId && x.IsActive, ct))
+            throw AppException.BadRequest("invalid_category", "التخصص المحدد غير متاح.");
+
+        var skill = new Skill(name, categoryId);
+        db.Skills.Add(skill);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            throw AppException.Conflict("duplicate_skill", "المهارة موجودة بالفعل لهذا التخصص.");
+        }
+        return new SkillDto(skill.Id, skill.Name, skill.CategoryId, skill.IsActive);
     }
-
-    public async Task<SkillDto> UpdateSkillAsync(Guid id, string name, bool isActive, CancellationToken ct)
+    public async Task<SkillDto> UpdateSkillAsync(Guid id, string name, Guid categoryId, bool isActive, CancellationToken ct)
     {
+        if (!await db.Categories.AnyAsync(x => x.Id == categoryId && x.IsActive, ct))
+            throw AppException.BadRequest("invalid_category", "التخصص المحدد غير متاح.");
+
         var skill = await db.Skills.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw AppException.NotFound();
-        skill.Rename(name); skill.SetActive(isActive);
-        try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_skill", "المهارة موجودة بالفعل."); }
-        return new SkillDto(skill.Id, skill.Name, skill.IsActive);
+        skill.Rename(name);
+        skill.SetCategory(categoryId);
+        skill.SetActive(isActive);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            throw AppException.Conflict("duplicate_skill", "المهارة موجودة بالفعل لهذا التخصص.");
+        }
+        return new SkillDto(skill.Id, skill.Name, skill.CategoryId, skill.IsActive);
     }
-
     public async Task<IReadOnlyList<UniversityDto>> UniversitiesAsync(CancellationToken ct) => await db.Universities.AsNoTracking().OrderBy(x => x.Name)
         .Select(x => new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive)).ToListAsync(ct);
 
