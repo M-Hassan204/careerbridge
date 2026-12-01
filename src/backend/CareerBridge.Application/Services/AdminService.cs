@@ -181,6 +181,6 @@ public sealed class AdminService(IApplicationDbContext db, IIdentityGateway iden
         if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > 80) throw AppException.BadRequest("invalid_name", "الاسم مطلوب.");
     }
 
-    private static CompanyDto Map(CareerBridge.Domain.Companies.Company x) => new(x.Id, x.Name, x.Location, x.Industry, x.Description, x.WebsiteUrl, x.ReviewStatus.ToString(), x.ReviewReason);
+    private static CompanyDto Map(CareerBridge.Domain.Companies.Company x) => new(x.Id, x.Name, x.Location, x.Industry, x.Description, x.WebsiteUrl, x.ReviewStatus.ToString(), x.ReviewReason, x.ContactPhone);
     private static UniversityDto Map(University x) => new(x.Id, x.Name, x.Location, x.Slug, x.IsActive);
 }
