@@ -21,7 +21,7 @@ public sealed class RecruiterService(IApplicationDbContext db, IIdentityGateway 
     public async Task<CompanyDto> UpdateCompanyAsync(Guid userId, CompanyRequest request, CancellationToken ct)
     {
         var company = await CompanyAsync(userId, ct);
-        company.Update(request.Name, request.Location, request.Industry, request.Description, request.WebsiteUrl);
+        company.Update(request.Name, request.Location, request.Industry, request.Description, request.WebsiteUrl, request.ContactPhone);
         await db.SaveChangesAsync(ct);
         return Map(company);
     }
@@ -177,6 +177,26 @@ public sealed class RecruiterService(IApplicationDbContext db, IIdentityGateway 
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task<ApplicantProfileDto> ApplicantProfileAsync(Guid recruiterUserId, Guid applicationId, CancellationToken ct)
+    {
+        var company = await CompanyAsync(recruiterUserId, ct);
+        // Only applications to this company's own jobs are reachable; anything else is a 404.
+        var application = await db.JobApplications.AsNoTracking().Include(x => x.Job)
+            .SingleOrDefaultAsync(x => x.Id == applicationId && x.Job!.CompanyId == company.Id, ct) ?? throw AppException.NotFound();
+        var profile = await db.JobSeekerProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.Id == application.ProfileId, ct) ?? throw AppException.NotFound();
+        var person = (await identity.GetByIdsAsync([profile.UserId], ct)).FirstOrDefault() ?? throw AppException.NotFound();
+        var education = await db.Educations.AsNoTracking().Where(x => x.ProfileId == profile.Id).OrderByDescending(x => x.StartDate)
+            .Select(x => new EducationDto(x.Id, x.Institution, x.Degree, x.FieldOfStudy, x.StartDate, x.EndDate)).ToListAsync(ct);
+        var experience = await db.Experiences.AsNoTracking().Where(x => x.ProfileId == profile.Id).OrderByDescending(x => x.StartDate)
+            .Select(x => new ExperienceDto(x.Id, x.EmployerName, x.JobTitle, x.Description, x.StartDate, x.EndDate, x.IsCurrent)).ToListAsync(ct);
+        var skills = await db.UserSkills.AsNoTracking().Where(x => x.ProfileId == profile.Id).Include(x => x.Skill).OrderBy(x => x.Skill!.Name)
+            .Select(x => new UserSkillDto(x.SkillId, x.Skill!.Name, x.Proficiency, x.YearsOfExperience)).ToListAsync(ct);
+        var projects = await db.Projects.AsNoTracking().Where(x => x.ProfileId == profile.Id).OrderByDescending(x => x.CreatedAt)
+            .Select(x => new ProjectDto(x.Id, x.Title, x.Description, x.Url)).ToListAsync(ct);
+        return new ApplicantProfileDto(application.Id, profile.Id, person.FirstName, person.LastName, person.Email, profile.Headline,
+            profile.Summary, profile.Location, application.Status, application.AppliedAt, application.ResumeId, education, experience, skills, projects);
+    }
+
     public async Task<(byte[] Content, string FileName)> ApplicantResumePdfAsync(Guid recruiterUserId, Guid applicationId, string language, CancellationToken ct)
     {
         var company = await CompanyAsync(recruiterUserId, ct);
@@ -204,5 +224,5 @@ public sealed class RecruiterService(IApplicationDbContext db, IIdentityGateway 
             throw AppException.BadRequest("invalid_skills", "توجد مهارة غير متاحة.");
     }
 
-    private static CompanyDto Map(Company x) => new(x.Id, x.Name, x.Location, x.Industry, x.Description, x.WebsiteUrl, x.ReviewStatus.ToString(), x.ReviewReason);
+    private static CompanyDto Map(Company x) => new(x.Id, x.Name, x.Location, x.Industry, x.Description, x.WebsiteUrl, x.ReviewStatus.ToString(), x.ReviewReason, x.ContactPhone);
 }
