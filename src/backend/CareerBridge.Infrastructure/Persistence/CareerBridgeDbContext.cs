@@ -24,6 +24,7 @@ public sealed class CareerBridgeDbContext(DbContextOptions<CareerBridgeDbContext
     public DbSet<JobSkill> JobSkills => Set<JobSkill>();
     public DbSet<Education> Educations => Set<Education>();
     public DbSet<Experience> Experiences => Set<Experience>();
+    public DbSet<Project> Projects => Set<Project>();
     public DbSet<Resume> Resumes => Set<Resume>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
     public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
