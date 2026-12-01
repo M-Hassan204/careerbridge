@@ -40,6 +40,18 @@ public sealed class JobSeekerController(ProfileService profiles, ApplicationsSer
     [HttpDelete("experience/{id:guid}")]
     public async Task<IActionResult> DeleteExperience(Guid id, CancellationToken ct) { await profiles.DeleteExperienceAsync(CurrentUserId, id, ct); return NoContent(); }
 
+    [HttpGet("projects")]
+    public async Task<ActionResult<IReadOnlyList<ProjectDto>>> Projects(CancellationToken ct) => Ok(await profiles.GetProjectsAsync(CurrentUserId, ct));
+
+    [HttpPost("projects")]
+    public async Task<ActionResult<ProjectDto>> AddProject(ProjectRequest request, CancellationToken ct) => Created("/api/v1/seeker/projects", await profiles.AddProjectAsync(CurrentUserId, request, ct));
+
+    [HttpPut("projects/{id:guid}")]
+    public async Task<ActionResult<ProjectDto>> UpdateProject(Guid id, ProjectRequest request, CancellationToken ct) => Ok(await profiles.UpdateProjectAsync(CurrentUserId, id, request, ct));
+
+    [HttpDelete("projects/{id:guid}")]
+    public async Task<IActionResult> DeleteProject(Guid id, CancellationToken ct) { await profiles.DeleteProjectAsync(CurrentUserId, id, ct); return NoContent(); }
+
     [HttpGet("skills")]
     public async Task<ActionResult<IReadOnlyList<UserSkillDto>>> Skills(CancellationToken ct) => Ok(await profiles.GetSkillsAsync(CurrentUserId, ct));
 
