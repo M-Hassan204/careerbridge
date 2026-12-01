@@ -40,7 +40,7 @@ public sealed class DemoDataSeeder(
 
         var recruiter = await EnsureUserAsync(RecruiterEmail, password, "مريم", "الشركة", CareerRoles.Recruiter);
         var universityRep = await EnsureUserAsync(UniversityEmail, password, "أحمد", "الجامعة", CareerRoles.UniversityRepresentative);
-        var student = await EnsureUserAsync(StudentEmail, password, "سارة", "الطالبة", CareerRoles.JobSeeker);
+        var student = await EnsureUserAsync(StudentEmail, password, "أحمد", "علي", CareerRoles.JobSeeker);
 
         var university = await db.Universities.SingleOrDefaultAsync(x => x.Slug == UniversitySlug, ct);
         if (university is null)
@@ -90,7 +90,7 @@ public sealed class DemoDataSeeder(
         if (profile is null)
         {
             profile = new JobSeekerProfile(student.Id, DateTimeOffset.UtcNow);
-            profile.Update("طالبة ومحللة بيانات مبتدئة", "ملف طالبة تجريبي لاستكشاف التوصيات والتقديم على الفرص.", "القاهرة");
+            profile.Update("طالب ومحلل بيانات مبتدئ", "ملف طالب تجريبي لاستكشاف التوصيات والتقديم على الفرص.", "القاهرة");
             db.JobSeekerProfiles.Add(profile);
         }
         if (isNewStudentProfile)
@@ -120,14 +120,15 @@ public sealed class DemoDataSeeder(
         if (job is { Status: JobStatus.Published } &&
             !await db.JobApplications.AnyAsync(x => x.JobId == job.Id && x.ProfileId == profile.Id, ct))
         {
-            const string resumeTitle = "سيرة سارة التجريبية";
-            var resume = await db.Resumes.SingleOrDefaultAsync(x => x.ProfileId == profile.Id && x.Title == resumeTitle, ct);
+            const string resumeTitle = "سيرة أحمد التجريبية";
+            const string previousResumeTitle = "سيرة سارة التجريبية";
+            var resume = await db.Resumes.FirstOrDefaultAsync(x => x.ProfileId == profile.Id && (x.Title == resumeTitle || x.Title == previousResumeTitle), ct);
             if (resume is null)
             {
-                var content = new ResumeContent("سارة الطالبة", StudentEmail, null,
-                    "طالبة مهتمة بتحليل البيانات والتقارير.",
+                var content = new ResumeContent("أحمد علي", StudentEmail, null,
+                    "طالب مهتم بتحليل البيانات والتقارير.",
                     [new ResumeEducation("جامعة جسر التجريبية", "بكالوريوس", "نظم المعلومات", "2023 – الآن")],
-                    [new ResumeExperience("مشروع جامعي تجريبي", "متدربة تحليل بيانات", "إعداد تقارير ولوحات متابعة تعليمية.", "2025 – 2026")],
+                    [new ResumeExperience("مشروع جامعي تجريبي", "متدرب تحليل بيانات", "إعداد تقارير ولوحات متابعة تعليمية.", "2025 – 2026")],
                     ["SQL", "تحليل البيانات", "Excel"]);
                 var isDefault = !await db.Resumes.AnyAsync(x => x.ProfileId == profile.Id && x.IsDefault, ct);
                 resume = new Resume(profile.Id, resumeTitle, JsonSerializer.Serialize(content, new JsonSerializerOptions(JsonSerializerDefaults.Web)), isDefault);
