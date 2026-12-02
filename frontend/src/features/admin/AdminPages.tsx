@@ -152,7 +152,7 @@ export function AdminUniversities() {
     setMessage('')
     const formElement = event.currentTarget
     const form = new FormData(formElement)
-    universityCreate.mutate({ name: String(form.get('name') ?? '').trim(), location: String(form.get('location') ?? '').trim(), slug: String(form.get('slug') ?? '').trim(), isActive: true }, { onSuccess: () => formElement.reset() })
+    universityCreate.mutate({ name: String(form.get('name') ?? '').trim(), location: String(form.get('location') ?? '').trim(), websiteUrl: String(form.get('websiteUrl') ?? '').trim() || null, isActive: true }, { onSuccess: () => formElement.reset() })
   }
 
   if (universities.isPending) return <main className="content-wrap"><Loading /></main>
@@ -166,8 +166,8 @@ export function AdminUniversities() {
     <InlineError error={error} />
     <section className="form-section admin-representative-form">
       <h2>الجامعات</h2>
-      <form className="compact-form catalog-create" onSubmit={createUniversity}><Field label="اسم الجامعة"><TextInput name="name" required maxLength={160} /></Field><Field label="الموقع"><TextInput name="location" required maxLength={120} /></Field><Field label="الرابط"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="cairo-university" /></Field><Button type="submit" variant="secondary" busy={universityCreate.isPending}><Plus size={15} /> تسجيل الجامعة</Button></form>
-      <div className="catalog-list">{universities.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{item.location} · {item.isActive ? 'نشطة' : 'موقوفة'}</small></div><Button variant="quiet" disabled={universityUpdate.isPending} onClick={() => universityUpdate.mutate({ id: item.id, data: { name: item.name, location: item.location, slug: item.slug, isActive: !item.isActive } })}>{item.isActive ? 'إيقاف' : 'تفعيل'}</Button></div>)}</div>
+      <form className="compact-form catalog-create" onSubmit={createUniversity}><Field label="اسم الجامعة"><TextInput name="name" required maxLength={160} /></Field><Field label="الموقع"><TextInput name="location" required maxLength={120} /></Field><Field label="رابط موقع الجامعة (اختياري)"><TextInput name="websiteUrl" type="url" dir="ltr" maxLength={500} placeholder="https://www.university.edu" /></Field><Button type="submit" variant="secondary" busy={universityCreate.isPending}><Plus size={15} /> تسجيل الجامعة</Button></form>
+      <div className="catalog-list">{universities.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{item.location} · {item.isActive ? 'نشطة' : 'موقوفة'}</small>{item.websiteUrl && <a className="text-link" href={item.websiteUrl} target="_blank" rel="noreferrer" dir="ltr">{item.websiteUrl}</a>}</div><Button variant="quiet" disabled={universityUpdate.isPending} onClick={() => universityUpdate.mutate({ id: item.id, data: { name: item.name, location: item.location, websiteUrl: item.websiteUrl, isActive: !item.isActive } })}>{item.isActive ? 'إيقاف' : 'تفعيل'}</Button></div>)}</div>
     </section>
     <section className="form-section admin-representative-form">
       <h2>إنشاء حساب ممثل جامعة</h2>

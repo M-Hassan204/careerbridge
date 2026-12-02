@@ -14,13 +14,13 @@ namespace CareerBridge.Application.Services;
 public sealed class UniversityService(IApplicationDbContext db, IIdentityGateway identity)
 {
     public async Task<IReadOnlyList<UniversityDto>> PublicUniversitiesAsync(CancellationToken ct) => await db.Universities.AsNoTracking()
-        .Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive)).ToListAsync(ct);
+        .Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive, x.WebsiteUrl)).ToListAsync(ct);
 
     public async Task<UniversityDto> MyUniversityAsync(Guid userId, CancellationToken ct)
     {
         var universityId = await RepresentativeUniversityId(userId, ct);
         var x = await db.Universities.AsNoTracking().SingleOrDefaultAsync(u => u.Id == universityId, ct) ?? throw AppException.NotFound();
-        return new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive);
+        return new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive, x.WebsiteUrl);
     }
 
     public async Task<PageResult<UniversityStudentDto>> StudentsAsync(Guid userId, UniversityAffiliationStatus? status,

@@ -202,6 +202,7 @@ internal sealed class UniversityConfiguration : IEntityTypeConfiguration<Univers
     {
         b.ToTable("Universities"); b.HasKey(x => x.Id); b.Property(x => x.Name).HasMaxLength(160).IsRequired();
         b.Property(x => x.Location).HasMaxLength(120).IsRequired(); b.Property(x => x.Slug).HasMaxLength(160).IsRequired();
+        b.Property(x => x.WebsiteUrl).HasMaxLength(500);
         b.HasIndex(x => x.Slug).IsUnique(); b.HasIndex(x => x.Name).IsUnique();
     }
 }

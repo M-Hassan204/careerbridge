@@ -60,7 +60,7 @@ export interface JobDetails extends Omit<JobSummary, 'companyName' | 'status' | 
 
 export interface Category { id: string; name: string; slug: string; isActive?: boolean }
 export interface Skill { id: string; name: string; categoryId: string; isActive?: boolean; categorySlug?: string }
-export interface University { id: string; name: string; location: string; slug: string; isActive: boolean }
+export interface University { id: string; name: string; location: string; slug: string; isActive: boolean; websiteUrl: string | null }
 export interface JobSearch {
   search?: string
   categoryId?: string
@@ -163,6 +163,6 @@ export interface UniversityStudent { profileId: string; firstName: string; lastN
 export interface UniversityReferral { id: string; jobId: string; jobTitle: string; companyName: string; studentProfileId: string; studentName: string; status: UniversityReferralStatus; createdAt: string; recruiterReviewedAt: string | null; recruiterReason: string | null; studentRespondedAt: string | null; applicationId: string | null }
 export interface RecruiterUniversityReferral { id: string; jobId: string; jobTitle: string; studentProfileId: string; studentName: string; studentEmail: string; headline: string | null; location: string | null; skills: string[]; universityName: string; sentAt: string; status: UniversityReferralStatus }
 export interface StudentUniversityReferral { id: string; jobId: string; jobTitle: string; companyName: string; universityName: string; sentAt: string; status: UniversityReferralStatus; recruiterReason: string | null; applicationId: string | null; jobAvailable: boolean }
-export interface UniversityRequest { name: string; location: string; slug: string; isActive: boolean }
+export interface UniversityRequest { name: string; location: string; websiteUrl: string | null; isActive: boolean }
 export interface AdminOverview { pendingCompanies: number; pendingJobs: number; publishedJobs: number; activeUniversities: number }
 export type UserSummary = User

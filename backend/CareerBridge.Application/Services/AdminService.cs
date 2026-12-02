@@ -156,21 +156,23 @@ public sealed class AdminService(IApplicationDbContext db, IIdentityGateway iden
         return new SkillDto(skill.Id, skill.Name, skill.CategoryId, skill.IsActive);
     }
     public async Task<IReadOnlyList<UniversityDto>> UniversitiesAsync(CancellationToken ct) => await db.Universities.AsNoTracking().OrderBy(x => x.Name)
-        .Select(x => new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive)).ToListAsync(ct);
+        .Select(x => new UniversityDto(x.Id, x.Name, x.Location, x.Slug, x.IsActive, x.WebsiteUrl)).ToListAsync(ct);
 
     public async Task<UniversityDto> CreateUniversityAsync(UniversityRequest request, CancellationToken ct)
     {
-        ValidateSlug(request.Slug);
-        var university = new University(request.Name, request.Location, request.Slug); db.Universities.Add(university);
+        ValidateNameAndLocation(request.Name, request.Location);
+        var websiteUrl = ValidateWebsiteUrl(request.WebsiteUrl);
+        var university = new University(request.Name, request.Location, CreateUniversitySlug(request.Name, websiteUrl), websiteUrl); db.Universities.Add(university);
         try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_university", "اسم الجامعة أو رابطها مستخدم بالفعل."); }
         return Map(university);
     }
 
     public async Task<UniversityDto> UpdateUniversityAsync(Guid id, UniversityRequest request, bool isActive, CancellationToken ct)
     {
-        ValidateSlug(request.Slug);
+        ValidateNameAndLocation(request.Name, request.Location);
+        var websiteUrl = ValidateWebsiteUrl(request.WebsiteUrl);
         var university = await db.Universities.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw AppException.NotFound();
-        university.Rename(request.Name, request.Location, request.Slug); university.SetActive(isActive);
+        university.Rename(request.Name, request.Location, university.Slug, websiteUrl); university.SetActive(isActive);
         try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_university", "رابط الجامعة مستخدم بالفعل."); }
         return Map(university);
     }
@@ -199,11 +201,39 @@ public sealed class AdminService(IApplicationDbContext db, IIdentityGateway iden
             throw AppException.BadRequest("invalid_slug", "استخدم حروفًا إنجليزية صغيرة وأرقامًا وواصلات فقط في الرابط.");
     }
 
+    private static string? ValidateWebsiteUrl(string? websiteUrl)
+    {
+        if (string.IsNullOrWhiteSpace(websiteUrl)) return null;
+        var value = websiteUrl.Trim();
+        if (value.Length > 500 ||
+            !Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            string.IsNullOrWhiteSpace(uri.Host))
+            throw AppException.BadRequest("invalid_university_url", "أدخل رابطًا صحيحًا يبدأ بـ https:// أو http://.");
+        return uri.ToString().TrimEnd('/');
+    }
+
+    private static string CreateUniversitySlug(string name, string? websiteUrl)
+    {
+        var source = websiteUrl is null ? name : new Uri(websiteUrl).IdnHost;
+        var slug = Regex.Replace(source.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        if (slug.StartsWith("www-", StringComparison.Ordinal)) slug = slug[4..];
+        if (slug.Length > 160) slug = slug[..160].TrimEnd('-');
+        return string.IsNullOrWhiteSpace(slug) ? $"university-{Guid.NewGuid():N}" : slug;
+    }
+
+    private static void ValidateNameAndLocation(string name, string location)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 160 ||
+            string.IsNullOrWhiteSpace(location) || location.Trim().Length > 120)
+            throw AppException.BadRequest("invalid_university", "اسم الجامعة وموقعها مطلوبان.");
+    }
+
     private static void ValidateName(string value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > 80) throw AppException.BadRequest("invalid_name", "الاسم مطلوب.");
     }
 
     private static CompanyDto Map(CareerBridge.Domain.Companies.Company x) => new(x.Id, x.Name, x.Location, x.Industry, x.Description, x.WebsiteUrl, x.ReviewStatus.ToString(), x.ReviewReason, x.ContactPhone);
-    private static UniversityDto Map(University x) => new(x.Id, x.Name, x.Location, x.Slug, x.IsActive);
+    private static UniversityDto Map(University x) => new(x.Id, x.Name, x.Location, x.Slug, x.IsActive, x.WebsiteUrl);
 }

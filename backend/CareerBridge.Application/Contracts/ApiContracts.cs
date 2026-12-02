@@ -85,8 +85,8 @@ public sealed record CompanyRequest(string Name, string Location, string Industr
 public sealed record CompanyDto(Guid Id, string Name, string Location, string Industry, string Description, string? WebsiteUrl,
     string ReviewStatus, string? ReviewReason, string? ContactPhone = null);
 public sealed record ReviewRequest(bool Approve, string? Reason);
-public sealed record UniversityRequest(string Name, string Location, string Slug, bool IsActive = true);
-public sealed record UniversityDto(Guid Id, string Name, string Location, string Slug, bool IsActive);
+public sealed record UniversityRequest(string Name, string Location, string? WebsiteUrl, bool IsActive = true);
+public sealed record UniversityDto(Guid Id, string Name, string Location, string Slug, bool IsActive, string? WebsiteUrl = null);
 public sealed record UniversityRepresentativeRequest(string Email, string Password, string FirstName, string LastName, Guid UniversityId);
 public sealed record UniversityRecommendationRequest(Guid JobId);
 public sealed record UniversityRecommendationDto(Guid Id, Guid JobId, string JobTitle, string CompanyName,
