@@ -50,7 +50,7 @@ Career Bridge منصة ويب تربط الطلبة والخريجين الجد�
 
 ### 1.4 المراجع
 
-تشمل المراجع [خطة Career Bridge العربية](Career_Bridge_Plan_AR.md)، و[الخطة الإنجليزية](Career_Bridge_Plan_EN.md)، و[تحليل النظام](system-analysis.md)، و[تصميم البيانات والـMapping](data-model.md)، و[EERD](diagrams/eerd.mmd)، و[حالات الاستخدام](diagrams/use-cases.md).
+تشمل المراجع [نسخة SRS الإنجليزية](Career_Bridge_SRS_EN.md)، و[خطة Career Bridge العربية](Career_Bridge_Plan_AR.md)، و[الخطة الإنجليزية](Career_Bridge_Plan_EN.md)، و[تحليل النظام](system-analysis.md)، و[تصميم البيانات والـMapping](data-model.md)، و[EERD](diagrams/eerd.mmd)، و[حالات الاستخدام](diagrams/use-cases.md).
 
 ## 2. الوصف العام
 

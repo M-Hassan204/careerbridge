@@ -6,6 +6,7 @@
 
 - [وثيقة مواصفات متطلبات البرمجيات SRS بصيغة Word](Career_Bridge_SRS_AR.docx) - تشمل أعضاء الفريق والمتطلبات الوظيفية وغير الوظيفية.
 - [مصدر SRS بصيغة Markdown](Career_Bridge_SRS_AR.md) - نسخة قابلة للمراجعة والتعديل.
+- [مواصفات SRS بالإنجليزية بصيغة Markdown](Career_Bridge_SRS_EN.md) و[Word](Career_Bridge_SRS_EN.docx) - نسخة إنجليزية متوافقة مع المتطلبات العربية وملحق التنفيذ.
 - [تحليل النظام بصيغة Word](Career_Bridge_System_Analysis_AR.docx) - نسخة التسليم والمناقشة.
 - [تحليل النظام بصيغة Markdown](system-analysis.md) - النسخة النصية القابلة للتعديل والمراجعة.
 - [تصميم البيانات وMapping](data-model.md) - الكيانات والمفاتيح والعلاقات والقيود المقترحة.
