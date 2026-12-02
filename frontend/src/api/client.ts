@@ -27,12 +27,18 @@ export function invalidateCsrfToken(): void {
   csrfRequest = undefined
 }
 
+function fallbackError(key: 'csrf' | 'generic'): string {
+  const isEn = typeof document !== 'undefined' && document.documentElement.lang === 'en'
+  if (key === 'csrf') return isEn ? 'Could not secure the request. Try refreshing the page.' : 'تعذر تأمين الطلب. حاول تحديث الصفحة.'
+  return isEn ? 'Could not complete the request. Please try again.' : 'تعذر إكمال الطلب. حاول مرة أخرى.'
+}
+
 async function getCsrfToken(): Promise<string> {
   csrfRequest ??= fetch(`${apiBase}/api/v1/auth/csrf`, { credentials: 'include' })
     .then(async (response) => {
-      if (!response.ok) throw new ApiError('تعذر تأمين الطلب. حاول تحديث الصفحة.', response.status)
+      if (!response.ok) throw new ApiError(fallbackError('csrf'), response.status)
       const payload = (await response.json()) as { token?: string }
-      if (!payload.token) throw new ApiError('تعذر تأمين الطلب. حاول تحديث الصفحة.', response.status)
+      if (!payload.token) throw new ApiError(fallbackError('csrf'), response.status)
       return payload.token
     })
     .catch((error: unknown) => {
@@ -54,7 +60,7 @@ async function readError(response: Response): Promise<ApiError> {
   } catch {
     // Non-JSON responses use the same safe fallback.
   }
-  return new ApiError(payload.title ?? 'تعذر إكمال الطلب. حاول مرة أخرى.', response.status, payload.code, payload.errors)
+  return new ApiError(payload.title ?? fallbackError('generic'), response.status, payload.code, payload.errors)
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {

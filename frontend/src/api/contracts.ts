@@ -15,6 +15,7 @@ export interface User {
   lastName: string
   roles: UserRole[]
   isSuspended: boolean
+  phoneNumber?: string | null
 }
 
 export interface AccountDetails { id: string; email: string; firstName: string; lastName: string; phoneNumber: string | null }
@@ -110,6 +111,7 @@ export interface Profile {
   universityReviewedAt: string | null
   universityReviewNote: string | null
   universityReferralConsent: boolean
+  phoneNumber?: string | null
 }
 export interface ProfileUpdate { headline: string | null; summary: string | null; location: string | null; universityId: string | null; universityStudentId: string | null; universityRecommendationsConsent: boolean; universityReferralConsent: boolean }
 export interface Education { id: string; institution: string; degree: string; fieldOfStudy: string; startDate: string; endDate: string | null }
@@ -121,9 +123,33 @@ export type ProjectRequest = Omit<Project, 'id'>
 export interface ApplicantProfile { applicationId: string; profileId: string; firstName: string; lastName: string; email: string; headline: string | null; summary: string | null; location: string | null; status: ApplicationStatus; appliedAt: string; resumeId: string | null; education: Education[]; experience: Experience[]; skills: UserSkill[]; projects: Project[] }
 export interface UserSkill { skillId: string; name: string; proficiency: ProficiencyLevel; yearsOfExperience: number }
 export interface UserSkillRequest { skillId: string; proficiency: ProficiencyLevel; yearsOfExperience: number }
-export interface ResumeEducation { institution: string; degree: string; fieldOfStudy: string; period: string }
-export interface ResumeExperience { employer: string; jobTitle: string; description: string; period: string }
-export interface ResumeContent { name: string; email: string; phone: string | null; summary: string | null; education: ResumeEducation[]; experience: ResumeExperience[]; skills: string[] }
+export interface ResumeEducation { institution: string; degree: string; fieldOfStudy: string; period: string; gpa?: string | null }
+export interface ResumeExperience { employer: string; jobTitle: string; description: string; period: string; employmentType?: string | null; achievements?: string | null }
+export interface ResumeProject { name: string; description?: string | null; technologies?: string | null; role?: string | null; link?: string | null }
+export interface ResumeCertification { name: string; issuer?: string | null; issueDate?: string | null; credentialUrl?: string | null }
+export interface ResumeLanguage { name: string; proficiency?: string | null }
+export interface ResumeContent {
+  name: string
+  email: string
+  phone: string | null
+  summary: string | null
+  education: ResumeEducation[]
+  experience: ResumeExperience[]
+  skills: string[]
+  location?: string | null
+  linkedInUrl?: string | null
+  portfolioUrl?: string | null
+  targetRole?: string | null
+  fieldOfInterest?: string | null
+  experienceLevel?: string | null
+  keyStrengths?: string | null
+  technicalSkills?: string[] | null
+  softSkills?: string[] | null
+  toolsAndTechnologies?: string[] | null
+  projects?: ResumeProject[] | null
+  certifications?: ResumeCertification[] | null
+  languages?: ResumeLanguage[] | null
+}
 export interface Resume { id: string; title: string; content: ResumeContent; isDefault: boolean; updatedAt: string }
 export interface ResumeRequest { title: string; content: ResumeContent; isDefault: boolean }
 export interface Application { id: string; jobId: string; jobTitle: string; companyName: string; status: ApplicationStatus; appliedAt: string; updatedAt: string; coverLetter: string | null; resumeId: string | null }
