@@ -17,7 +17,7 @@ The project is an Arabic-first React application with Arabic and English interfa
    ```powershell
    dotnet tool restore
    $env:ConnectionStrings__Default = 'Server=localhost;Database=CareerBridge;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True'
-   dotnet tool run dotnet-ef database update --project src/backend/CareerBridge.Infrastructure --startup-project src/backend/CareerBridge.Api
+   dotnet tool run dotnet-ef database update --project backend/CareerBridge.Infrastructure --startup-project backend/CareerBridge.Api
    ```
 
    Development defaults use the same local SQL Server connection. Set `ConnectionStrings__Default` for another server or SQL login.
@@ -28,7 +28,7 @@ The project is an Arabic-first React application with Arabic and English interfa
    $env:CAREER_BRIDGE_SA_PASSWORD = Read-Host 'Set a local SQL Server password'
    docker run --name careerbridge-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=$env:CAREER_BRIDGE_SA_PASSWORD -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
    $env:ConnectionStrings__Default = "Server=localhost,1433;Database=CareerBridge;User Id=sa;Password=$env:CAREER_BRIDGE_SA_PASSWORD;Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
-   dotnet tool run dotnet-ef database update --project src/backend/CareerBridge.Infrastructure --startup-project src/backend/CareerBridge.Api
+   dotnet tool run dotnet-ef database update --project backend/CareerBridge.Infrastructure --startup-project backend/CareerBridge.Api
    ```
 
    Stop the container with `docker stop careerbridge-sql`. Docker retains its data in the container; use a named volume if you need it to persist when the container is removed.
@@ -38,7 +38,7 @@ The project is an Arabic-first React application with Arabic and English interfa
    ```powershell
    $env:DemoData__Enabled = 'true'
    $env:DemoData__Password = Read-Host 'Set a local demo password'
-   dotnet run --project src/backend/CareerBridge.Api --launch-profile http
+   dotnet run --project backend/CareerBridge.Api --launch-profile http
    ```
 
    The API listens on `http://localhost:5018`. OpenAPI is available at `/openapi/v1.json`; readiness and liveness are at `/health/ready` and `/health/live`. Demo data is created only when the API runs in Development and `DemoData__Enabled` is `true`. Set a password of at least 10 characters with uppercase, lowercase, and a digit; the same password is used for all demo accounts and is read from this PowerShell session, never stored in the repository. Leave the flag unset or set it to `false` to run without demo accounts.
@@ -46,8 +46,8 @@ The project is an Arabic-first React application with Arabic and English interfa
 3. Install and start the frontend:
 
    ```powershell
-   npm ci --prefix src/frontend
-   npm run dev --prefix src/frontend
+   npm ci --prefix frontend
+   npm run dev --prefix frontend
    ```
 
 4. To provision the first administrator, set both `Admin__Email` and `Admin__Password` before the first API start in step 2. If the API is already running without an administrator, stop it and restart it after setting these values. In PowerShell:
@@ -55,7 +55,7 @@ The project is an Arabic-first React application with Arabic and English interfa
    ```powershell
    $env:Admin__Email = 'admin@example.test'
    $env:Admin__Password = Read-Host 'Enter an administrator password'
-   dotnet run --project src/backend/CareerBridge.Api --launch-profile http
+   dotnet run --project backend/CareerBridge.Api --launch-profile http
    ```
 
    The password must meet the Identity policy. The API creates the administrator at startup when both values are configured. Public registration cannot create administrator or university-representative accounts. The opt-in demo accounts are:
@@ -69,22 +69,22 @@ The project is an Arabic-first React application with Arabic and English interfa
 ## Checks
 
 ```powershell
-dotnet restore src/backend/CareerBridge.sln
-dotnet build src/backend/CareerBridge.sln -c Release --no-restore
-dotnet test src/backend/CareerBridge.sln -c Release --no-build
-npm ci --prefix src/frontend
-npm run lint --prefix src/frontend
-npm run typecheck --prefix src/frontend
-npm run test --prefix src/frontend -- --run
-npm run build --prefix src/frontend
+dotnet restore backend/CareerBridge.sln
+dotnet build backend/CareerBridge.sln -c Release --no-restore
+dotnet test backend/CareerBridge.sln -c Release --no-build
+npm ci --prefix frontend
+npm run lint --prefix frontend
+npm run typecheck --prefix frontend
+npm run test --prefix frontend -- --run
+npm run build --prefix frontend
 ```
 
 API integration tests create and delete uniquely named `CareerBridge_Test_*` databases on the local SQL Server. To use another server, set `CAREERBRIDGE_TEST_SQL_SERVER`. The test login needs permission to create and drop those test databases. Tests never reuse the development `CareerBridge` database.
 
 ## Project layout
 
-- `src/backend`: Domain, Application, Infrastructure, API, and SQL Server migrations.
-- `src/frontend`: React/TypeScript application.
+- `backend`: Domain, Application, Infrastructure, API, and SQL Server migrations.
+- `frontend`: React/TypeScript application.
 - `tests/backend`: domain, application, and API integration tests.
 - `docs`: product analysis, data model, diagrams, and project plan.
 - `PRODUCT.md`: implementation scope and product truth.

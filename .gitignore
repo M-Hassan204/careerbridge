@@ -20,8 +20,8 @@ user-secrets.json
 
 # Frontend output
 **/node_modules/
-src/frontend/dist/
-src/frontend/coverage/
+frontend/dist/
+frontend/coverage/
 playwright-report/
 test-results/
 
