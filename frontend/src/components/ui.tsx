@@ -1,28 +1,19 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, Check, LoaderCircle, RefreshCw } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, Check, LoaderCircle, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/api/client'
-import { useLanguage } from '@/i18n/useLanguage'
-import type { MessageKey } from '@/i18n/messages'
-
-export function DirectionalArrow({ size = 16 }: { size?: number }) {
-  const { direction } = useLanguage()
-  return direction === 'rtl' ? <ArrowLeft size={size} aria-hidden="true" /> : <ArrowRight size={size} aria-hidden="true" />
-}
 
 export function PageTitle({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return <div className="page-title"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</div>
 }
 
-export function Loading({ label }: { label?: string }) {
-  const { t } = useLanguage()
-  return <div className="state-block" role="status"><LoaderCircle className="spin" aria-hidden="true" /><span>{label ?? t('loadingData')}</span></div>
+export function Loading({ label = 'جارٍ تحميل البيانات…' }: { label?: string }) {
+  return <div className="state-block" role="status"><LoaderCircle className="spin" aria-hidden="true" /><span>{label}</span></div>
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { t } = useLanguage()
-  const message = error instanceof ApiError ? error.message : t('requestFailedBody')
-  return <div className="notice notice-error" role="alert"><AlertCircle aria-hidden="true" /><div><strong>{t('requestFailedTitle')}</strong><p>{message}</p>{onRetry && <button className="button button-quiet" onClick={onRetry}><RefreshCw size={16} /> {t('retry')}</button>}</div></div>
+  const message = error instanceof ApiError ? error.message : 'تعذر الاتصال بالخدمة. تحقق من اتصالك ثم حاول مرة أخرى.'
+  return <div className="notice notice-error" role="alert"><AlertCircle aria-hidden="true" /><div><strong>لم نتمكن من إكمال الطلب</strong><p>{message}</p>{onRetry && <button className="button button-quiet" onClick={onRetry}><RefreshCw size={16} /> إعادة المحاولة</button>}</div></div>
 }
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
@@ -53,42 +44,23 @@ export function Button({ children, busy, variant = 'primary', ...props }: React.
   return <button className={`button button-${variant}`} disabled={props.disabled || busy} {...props}>{busy && <LoaderCircle className="spin" size={16} aria-hidden="true" />}{children}</button>
 }
 
-const statusLabelKeys: Record<string, MessageKey> = {
-  submitted: 'statusSubmitted',
-  underReview: 'statusUnderReview',
-  accepted: 'statusAccepted',
-  rejected: 'statusRejected',
-  withdrawn: 'statusWithdrawn',
-  draft: 'statusDraft',
-  pendingReview: 'statusPendingReview',
-  published: 'statusPublished',
-  closed: 'statusClosed',
-  Pending: 'statusPendingReview',
-  Approved: 'statusApproved',
-  Rejected: 'statusRejectedFem',
-  notRequested: 'statusNotRequested',
-  pending: 'statusPendingUni',
-  approved: 'statusApprovedStudent',
-  pendingRecruiter: 'statusPendingRecruiter',
-  recruiterDeclined: 'statusRecruiterDeclined',
-  pendingStudent: 'statusPendingStudent',
-  studentDeclined: 'statusStudentDeclined',
-  studentAccepted: 'statusStudentAccepted',
-}
-
 export function StatusBadge({ value }: { value: string }) {
-  const { t } = useLanguage()
+  const labels: Record<string, string> = {
+    submitted: 'تم التقديم', underReview: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'منسحب',
+    draft: 'مسودة', pendingReview: 'بانتظار المراجعة', published: 'منشورة', closed: 'مغلقة', Pending: 'بانتظار المراجعة', Approved: 'معتمدة', Rejected: 'مرفوضة',
+    notRequested: 'لم يُرسل طلب ربط', pending: 'بانتظار موافقة الجامعة', approved: 'طالب معتمد',
+    pendingRecruiter: 'بانتظار رد الشركة', recruiterDeclined: 'لم تعتمد الشركة الترشيح',
+    pendingStudent: 'بانتظار رد الطالب', studentDeclined: 'اعتذر الطالب', studentAccepted: 'قبل الدعوة',
+  }
   const tone = ['accepted', 'published', 'Approved', 'approved', 'studentAccepted'].includes(value) ? 'good' : ['rejected', 'Rejected', 'closed', 'recruiterDeclined', 'studentDeclined'].includes(value) ? 'bad' : ['draft', 'withdrawn', 'notRequested'].includes(value) ? 'muted' : 'pending'
-  const labelKey = statusLabelKeys[value]
-  return <span className={`status-badge status-${tone}`}><span className="status-dot" />{labelKey ? t(labelKey) : value}</span>
+  return <span className={`status-badge status-${tone}`}><span className="status-dot" />{labels[value] ?? value}</span>
 }
 
 export function InlineError({ error }: { error: unknown }) {
-  const { t } = useLanguage()
   const [dismissed, setDismissed] = useState(false)
   if (!error || dismissed) return null
-  const message = error instanceof Error ? error.message : t('inlineErrorFallback')
-  return <div className="inline-error" role="alert"><span>{message}</span><button onClick={() => setDismissed(true)} aria-label={t('dismissMessage')}>×</button></div>
+  const message = error instanceof Error ? error.message : 'تعذر إكمال الطلب.'
+  return <div className="inline-error" role="alert"><span>{message}</span><button onClick={() => setDismissed(true)} aria-label="إخفاء الرسالة">×</button></div>
 }
 
 export function AsyncForm({ onSubmit, children, className }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; children: ReactNode; className?: string }) {
@@ -100,11 +72,7 @@ export function SectionHeading({ title, description, to, linkLabel }: { title: s
 }
 
 export function PageError({ title, detail }: { title: string; detail: string }) {
-  const { t } = useLanguage()
-  return <main className="content-wrap"><div className="empty-state"><AlertCircle className="error-mark" size={32} /><h1>{title}</h1><p>{detail}</p><Link className="button button-primary" to="/">{t('backToHome')}</Link></div></main>
+  return <main className="content-wrap"><div className="empty-state"><AlertCircle className="error-mark" size={32} /><h1>{title}</h1><p>{detail}</p><Link className="button button-primary" to="/">العودة للرئيسية</Link></div></main>
 }
 
-export function PageNotFound() {
-  const { t } = useLanguage()
-  return <PageError title={t('pageNotFound')} detail={t('pageNotFoundDetail')} />
-}
+export function PageNotFound() { return <PageError title="الصفحة غير موجودة" detail="قد يكون الرابط غير صحيح أو أن الصفحة نُقلت." /> }

@@ -15,7 +15,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale
     document.documentElement.dir = direction
-    document.title = messages[locale].pageTitle
     window.localStorage.setItem('career-bridge-locale', locale)
 
     let stylesheet = document.getElementById('bootstrap-direction') as HTMLLinkElement | null
@@ -29,15 +28,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [direction, locale])
 
   const toggleLocale = useCallback(() => setLocale((current) => current === 'ar' ? 'en' : 'ar'), [])
-  const t = useCallback((key: MessageKey, vars?: Record<string, string | number>) => {
-    let text: string = messages[locale][key]
-    if (vars) {
-      for (const [varKey, varValue] of Object.entries(vars)) {
-        text = text.replaceAll(`{${varKey}}`, String(varValue))
-      }
-    }
-    return text
-  }, [locale])
+  const t = useCallback((key: MessageKey) => messages[locale][key], [locale])
   const value = useMemo(() => ({ locale, direction, setLocale, toggleLocale, t }), [direction, locale, t, toggleLocale])
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

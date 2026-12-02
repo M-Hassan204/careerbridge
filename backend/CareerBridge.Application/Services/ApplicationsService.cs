@@ -30,11 +30,7 @@ public sealed class ApplicationsService(IApplicationDbContext db)
             throw AppException.Conflict("duplicate_application", "سبق أن قدمت على هذه الفرصة.");
         if (request.ResumeId is not null && !await db.Resumes.AnyAsync(x => x.Id == request.ResumeId && x.ProfileId == profileId, ct))
             throw AppException.BadRequest("invalid_resume", "السيرة المختارة لا تخص حسابك.");
-        var resumeId = request.ResumeId ?? await db.Resumes.AsNoTracking()
-            .Where(x => x.ProfileId == profileId && x.IsDefault)
-            .Select(x => (Guid?)x.Id)
-            .SingleOrDefaultAsync(ct);
-        var application = new JobApplication(job.Id, profileId, resumeId, request.CoverLetter, now);
+        var application = new JobApplication(job.Id, profileId, request.ResumeId, request.CoverLetter, now);
         db.JobApplications.Add(application);
         db.UserNotifications.Add(new UserNotification(job.Company!.OwnerUserId, NotificationType.ApplicationReceived,
             "طلب تقديم جديد", $"أرسل متقدم طلبًا على فرصة «{job.Title}».", $"/recruiter/jobs/{job.Id}/applicants", now));

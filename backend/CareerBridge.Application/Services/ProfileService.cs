@@ -185,7 +185,7 @@ public sealed class ProfileService(IApplicationDbContext db, IIdentityGateway id
     private static ProfileDto Map(CareerBridge.Domain.Accounts.JobSeekerProfile p, UserDto u) => new(p.Id, u.Email, u.FirstName, u.LastName,
         p.Headline, p.Summary, p.Location, p.UniversityId, p.University?.Name, p.UniversityStudentId, p.UniversityRecommendationsConsent,
         p.UniversityAffiliationStatus, p.UniversityRequestedAt, p.UniversityReviewedAt, p.UniversityReviewNote,
-        p.UniversityReferralConsent, u.PhoneNumber);
+        p.UniversityReferralConsent);
     private static EducationDto Map(Education x) => new(x.Id, x.Institution, x.Degree, x.FieldOfStudy, x.StartDate, x.EndDate);
     private static ProjectDto Map(Project x) => new(x.Id, x.Title, x.Description, x.Url);
     private static ExperienceDto Map(Experience x) => new(x.Id, x.EmployerName, x.JobTitle, x.Description, x.StartDate, x.EndDate, x.IsCurrent);

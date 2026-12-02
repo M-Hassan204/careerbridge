@@ -3,11 +3,9 @@ import { Bookmark, LoaderCircle } from 'lucide-react'
 import { seekerApi } from '@/api/seeker'
 import { ApiError } from '@/api/client'
 import { useAuth } from '@/features/auth/useAuth'
-import { useLanguage } from '@/i18n/useLanguage'
 
 export function SaveJobButton({ jobId, isSaved, onRemoved }: { jobId: string; isSaved: boolean; onRemoved?: () => void }) {
   const { user } = useAuth()
-  const { t } = useLanguage()
   const client = useQueryClient()
   const mutation = useMutation({
     mutationFn: () => isSaved ? seekerApi.removeSavedJob(jobId) : seekerApi.saveJob(jobId),
@@ -23,16 +21,16 @@ export function SaveJobButton({ jobId, isSaved, onRemoved }: { jobId: string; is
   })
 
   if (!user?.roles.includes('JobSeeker')) return null
-  const label = isSaved ? t('removeFromSaved') : t('saveJob')
+  const label = isSaved ? 'إزالة من المحفوظات' : 'حفظ الفرصة'
   const errorMessage = mutation.error instanceof ApiError
     ? mutation.error.message
-    : t('saveJobError')
+    : 'تعذر تحديث المحفوظات. حاول مرة أخرى.'
 
   return <span className="save-job-control">
     <button className="save-job-button" type="button" aria-label={label} aria-pressed={isSaved} aria-busy={mutation.isPending} title={label} disabled={mutation.isPending}
       onClick={() => mutation.mutate()}>
       {mutation.isPending ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />}
-      <span>{isSaved ? t('savedJob') : t('saveJob')}</span>
+      <span>{isSaved ? 'محفوظة' : 'حفظ الفرصة'}</span>
     </button>
     {mutation.isError && <span className="save-job-error" role="alert">{errorMessage}</span>}
   </span>

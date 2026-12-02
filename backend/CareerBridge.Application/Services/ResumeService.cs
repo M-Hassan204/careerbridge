@@ -34,11 +34,8 @@ public sealed class ResumeService(IApplicationDbContext db, IIdentityGateway ide
         Validate(request);
         var profileId = await ProfileId(userId, ct);
         var resume = await db.Resumes.SingleOrDefaultAsync(x => x.Id == resumeId && x.ProfileId == profileId, ct) ?? throw AppException.NotFound();
-        var oldPdfStorageKey = resume.PdfStorageKey;
         resume.Update(request.Title, JsonSerializer.Serialize(request.Content, JsonOptions));
-        resume.SetPdfStorageKey(null);
         await db.SaveChangesAsync(ct);
-        if (!string.IsNullOrWhiteSpace(oldPdfStorageKey)) await storage.DeleteAsync(oldPdfStorageKey, ct);
         if (request.IsDefault && !resume.IsDefault) await SetDefaultAsync(userId, resume.Id, ct);
         return await GetOwnedAsync(profileId, resume.Id, ct);
     }
@@ -68,30 +65,17 @@ public sealed class ResumeService(IApplicationDbContext db, IIdentityGateway ide
 
     public async Task<byte[]> DownloadPdfAsync(Guid userId, Guid resumeId, string language, CancellationToken ct)
     {
-        var profile = await db.JobSeekerProfiles.AsNoTracking()
-            .Where(x => x.UserId == userId)
-            .Select(x => new { x.Id, x.Headline, x.Location })
-            .SingleOrDefaultAsync(ct) ?? throw AppException.NotFound("ملف الباحث غير موجود.");
-        var resume = await db.Resumes.SingleOrDefaultAsync(x => x.Id == resumeId && x.ProfileId == profile.Id, ct) ?? throw AppException.NotFound();
+        var profileId = await ProfileId(userId, ct);
+        var resume = await db.Resumes.SingleOrDefaultAsync(x => x.Id == resumeId && x.ProfileId == profileId, ct) ?? throw AppException.NotFound();
         var content = JsonSerializer.Deserialize<ResumeContent>(resume.ContentJson, JsonOptions) ?? throw AppException.BadRequest("invalid_resume", "محتوى السيرة غير صالح.");
-        var user = await identity.GetByIdAsync(userId, ct) ?? throw AppException.NotFound();
-        var phone = !string.IsNullOrWhiteSpace(content.Phone) ? content.Phone : user.PhoneNumber;
-        var headline = !string.IsNullOrWhiteSpace(content.TargetRole) ? content.TargetRole : profile.Headline;
-        var location = !string.IsNullOrWhiteSpace(content.Location) ? content.Location : profile.Location;
-        var model = new ResumePdfModel(
-            content.Name, content.Email, phone, content.Summary,
-            content.Education, content.Experience, content.Skills,
-            headline, location, content.LinkedInUrl, content.PortfolioUrl,
-            content.FieldOfInterest, content.ExperienceLevel, content.KeyStrengths,
-            content.TechnicalSkills, content.SoftSkills, content.ToolsAndTechnologies,
-            content.Projects, content.Certifications, content.Languages);
+        _ = await identity.GetByIdAsync(userId, ct) ?? throw AppException.NotFound();
+        var model = new ResumePdfModel(content.Name, content.Email, content.Phone, content.Summary, content.Education, content.Experience, content.Skills);
         var bytes = pdfGenerator.Generate(model, language == "en" ? "en" : "ar");
         if (bytes.Length is < 5 or > 10_000_000) throw new InvalidOperationException("The generated resume PDF has an invalid size.");
-        var oldPdfStorageKey = resume.PdfStorageKey;
+        if (!string.IsNullOrWhiteSpace(resume.PdfStorageKey)) await storage.DeleteAsync(resume.PdfStorageKey, ct);
         var key = await storage.WriteAsync(bytes, ct);
         resume.SetPdfStorageKey(key);
         await db.SaveChangesAsync(ct);
-        if (!string.IsNullOrWhiteSpace(oldPdfStorageKey)) await storage.DeleteAsync(oldPdfStorageKey, ct);
         return bytes;
     }
 
@@ -121,23 +105,10 @@ public sealed class ResumeService(IApplicationDbContext db, IIdentityGateway ide
         if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Trim().Length > 120 || content is null ||
             string.IsNullOrWhiteSpace(content.Name) || content.Name.Trim().Length > 160 || string.IsNullOrWhiteSpace(content.Email) ||
             content.Email.Length > 254 || content.Phone?.Length > 40 || content.Summary?.Length > 2000 ||
-            content.Location?.Length > 120 || content.LinkedInUrl?.Length > 300 || content.PortfolioUrl?.Length > 300 ||
-            content.TargetRole?.Length > 120 || content.FieldOfInterest?.Length > 160 || content.ExperienceLevel?.Length > 80 ||
-            content.KeyStrengths?.Length > 500 ||
             content.Education.Count > 20 || content.Experience.Count > 20 || content.Skills.Count > 50 ||
-            (content.TechnicalSkills?.Count ?? 0) > 50 || (content.SoftSkills?.Count ?? 0) > 50 ||
-            (content.ToolsAndTechnologies?.Count ?? 0) > 50 || (content.Projects?.Count ?? 0) > 20 ||
-            (content.Certifications?.Count ?? 0) > 20 || (content.Languages?.Count ?? 0) > 20 ||
-            content.Skills.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 80) ||
-            (content.TechnicalSkills?.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 80) ?? false) ||
-            (content.SoftSkills?.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 80) ?? false) ||
-            (content.ToolsAndTechnologies?.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 80) ?? false) ||
-            content.Education.Any(x => string.IsNullOrWhiteSpace(x.Institution) || x.Institution.Length > 160 || x.Gpa?.Length > 20) ||
-            content.Experience.Any(x => string.IsNullOrWhiteSpace(x.JobTitle) || x.JobTitle.Length > 120 || x.EmploymentType?.Length > 60 || x.Achievements?.Length > 2000) ||
-            (content.Projects?.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 160 || x.Description?.Length > 2000 || x.Technologies?.Length > 300 || x.Role?.Length > 120 || x.Link?.Length > 300) ?? false) ||
-            (content.Certifications?.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 160 || x.Issuer?.Length > 160 || x.IssueDate?.Length > 60 || x.CredentialUrl?.Length > 300) ?? false) ||
-            (content.Languages?.Any(x => string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > 80 || x.Proficiency?.Length > 80) ?? false))
-            throw AppException.BadRequest("invalid_resume", "راجع بيانات السيرة: العناوين والحقول المطلوبة، والقوائم محدودة الحجم.");
+            content.Skills.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 80) || content.Education.Any(x => string.IsNullOrWhiteSpace(x.Institution) || x.Institution.Length > 160) ||
+            content.Experience.Any(x => string.IsNullOrWhiteSpace(x.JobTitle) || x.JobTitle.Length > 120))
+            throw AppException.BadRequest("invalid_resume", "راجع بيانات السيرة: العناوين والحقول مطلوبة، والقوائم محدودة الحجم.");
         var json = JsonSerializer.Serialize(content, JsonOptions);
         if (json.Length > 20_000) throw AppException.BadRequest("resume_too_large", "محتوى السيرة طويل جدًا.");
     }

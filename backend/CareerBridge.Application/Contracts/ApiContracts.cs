@@ -2,7 +2,7 @@ using CareerBridge.Domain;
 
 namespace CareerBridge.Application.Contracts;
 
-public sealed record UserDto(Guid Id, string Email, string FirstName, string LastName, IReadOnlyList<string> Roles, bool IsSuspended = false, string? PhoneNumber = null);
+public sealed record UserDto(Guid Id, string Email, string FirstName, string LastName, IReadOnlyList<string> Roles, bool IsSuspended = false);
 public sealed record AccountDetailsDto(Guid Id, string Email, string FirstName, string LastName, string? PhoneNumber);
 public sealed record UpdateAccountRequest(string FirstName, string LastName, string? PhoneNumber, string CurrentPassword);
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword, string ConfirmNewPassword);
@@ -38,7 +38,7 @@ public sealed record JobReviewDto(Guid Id, string Title, string Description, str
 public sealed record ProfileDto(Guid Id, string Email, string FirstName, string LastName, string? Headline, string? Summary,
     string? Location, Guid? UniversityId, string? UniversityName, string? UniversityStudentId, bool UniversityRecommendationsConsent,
     UniversityAffiliationStatus UniversityAffiliationStatus, DateTimeOffset? UniversityRequestedAt,
-    DateTimeOffset? UniversityReviewedAt, string? UniversityReviewNote, bool UniversityReferralConsent, string? PhoneNumber = null);
+    DateTimeOffset? UniversityReviewedAt, string? UniversityReviewNote, bool UniversityReferralConsent);
 public sealed record ProfileUpdateRequest(string? Headline, string? Summary, string? Location, Guid? UniversityId,
     bool UniversityRecommendationsConsent, bool UniversityReferralConsent = false, string? UniversityStudentId = null);
 public sealed record EducationRequest(string Institution, string Degree, string FieldOfStudy, DateOnly StartDate, DateOnly? EndDate);
@@ -56,21 +56,10 @@ public sealed record UserSkillDto(Guid SkillId, string Name, ProficiencyLevel Pr
 public sealed record SkillDto(Guid Id, string Name, Guid CategoryId, bool IsActive = true, string CategorySlug = "");
 public sealed record CategoryDto(Guid Id, string Name, string Slug, bool IsActive = true);
 
-public sealed record ResumeEducation(string Institution, string Degree, string FieldOfStudy, string Period, string? Gpa = null);
-public sealed record ResumeExperience(string Employer, string JobTitle, string Description, string Period,
-    string? EmploymentType = null, string? Achievements = null);
-public sealed record ResumeProject(string Name, string? Description = null, string? Technologies = null,
-    string? Role = null, string? Link = null);
-public sealed record ResumeCertification(string Name, string? Issuer = null, string? IssueDate = null,
-    string? CredentialUrl = null);
-public sealed record ResumeLanguage(string Name, string? Proficiency = null);
+public sealed record ResumeEducation(string Institution, string Degree, string FieldOfStudy, string Period);
+public sealed record ResumeExperience(string Employer, string JobTitle, string Description, string Period);
 public sealed record ResumeContent(string Name, string Email, string? Phone, string? Summary,
-    IReadOnlyList<ResumeEducation> Education, IReadOnlyList<ResumeExperience> Experience, IReadOnlyList<string> Skills,
-    string? Location = null, string? LinkedInUrl = null, string? PortfolioUrl = null,
-    string? TargetRole = null, string? FieldOfInterest = null, string? ExperienceLevel = null, string? KeyStrengths = null,
-    IReadOnlyList<string>? TechnicalSkills = null, IReadOnlyList<string>? SoftSkills = null,
-    IReadOnlyList<string>? ToolsAndTechnologies = null, IReadOnlyList<ResumeProject>? Projects = null,
-    IReadOnlyList<ResumeCertification>? Certifications = null, IReadOnlyList<ResumeLanguage>? Languages = null);
+    IReadOnlyList<ResumeEducation> Education, IReadOnlyList<ResumeExperience> Experience, IReadOnlyList<string> Skills);
 public sealed record ResumeRequest(string Title, ResumeContent Content, bool IsDefault);
 public sealed record ResumeDto(Guid Id, string Title, ResumeContent Content, bool IsDefault, DateTimeOffset UpdatedAt);
 public sealed record ApplicationRequest(Guid JobId, Guid? ResumeId, string? CoverLetter);

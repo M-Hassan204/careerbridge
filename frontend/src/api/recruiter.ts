@@ -16,7 +16,7 @@ export const recruiterApi = {
   applicants: (jobId: string, page = 1, status?: ApplicationStatus) => apiRequest<Page<Applicant>>(`${root}/jobs/${jobId}/applicants?page=${page}&pageSize=20${status ? `&status=${status}` : ''}`),
   updateApplication: (id: string, status: ApplicationStatus) => apiRequest<void>(`${root}/applications/${id}/status`, json('PATCH', { status })),
   applicantProfile: (applicationId: string) => apiRequest<ApplicantProfile>(`${root}/applications/${applicationId}/profile`),
-  applicantResume: (id: string, lang: 'ar' | 'en' = 'ar') => apiBlob(`${root}/applications/${id}/resume?lang=${lang}`),
+  applicantResume: (id: string) => apiBlob(`${root}/applications/${id}/resume?lang=ar`),
   universityReferrals: (page = 1) => apiRequest<Page<RecruiterUniversityReferral>>(`${root}/university-referrals?page=${page}&pageSize=20`),
   updateUniversityReferral: (id: string, accept: boolean, reason: string | null) => apiRequest<void>(`${root}/university-referrals/${id}`, json('PATCH', { accept, reason })),
 }
