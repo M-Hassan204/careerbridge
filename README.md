@@ -71,21 +71,16 @@ The project is an Arabic-first React application with Arabic and English interfa
 ```powershell
 dotnet restore backend/CareerBridge.sln
 dotnet build backend/CareerBridge.sln -c Release --no-restore
-dotnet test backend/CareerBridge.sln -c Release --no-build
 npm ci --prefix frontend
 npm run lint --prefix frontend
 npm run typecheck --prefix frontend
-npm run test --prefix frontend -- --run
 npm run build --prefix frontend
 ```
-
-API integration tests create and delete uniquely named `CareerBridge_Test_*` databases on the local SQL Server. To use another server, set `CAREERBRIDGE_TEST_SQL_SERVER`. The test login needs permission to create and drop those test databases. Tests never reuse the development `CareerBridge` database.
 
 ## Project layout
 
 - `backend`: Domain, Application, Infrastructure, API, and SQL Server migrations.
 - `frontend`: React/TypeScript application.
-- `tests/backend`: domain, application, and API integration tests.
 - `docs`: product analysis, data model, diagrams, and project plan.
 - `PRODUCT.md`: implementation scope and product truth.
 
