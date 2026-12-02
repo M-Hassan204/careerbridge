@@ -359,6 +359,8 @@ export function SeekerResumes() {
 
   useEffect(() => {
     if (isCreatingNew) return
+    // Hydrate the editable draft when the selected resume or profile data arrives.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- This synchronizes the editor with fetched data.
     if (current) setDraft(toDraftFromResume(current))
     else if (profile.data) setDraft(newDraftFromProfile())
     // eslint-disable-next-line react-hooks/exhaustive-deps

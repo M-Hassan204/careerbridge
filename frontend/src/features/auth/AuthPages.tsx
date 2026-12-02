@@ -1,27 +1,17 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams, useParams } from 'react-router'
-<<<<<<< HEAD
-import { useForm, type FieldErrors, type FieldValues } from 'react-hook-form'          
-import { ArrowLeft, LockKeyhole, UserRound } from 'lucide-react'
+import { useForm, type FieldErrors, type FieldValues } from 'react-hook-form'
+import { LockKeyhole, UserRound } from 'lucide-react'
 import { credentialsSchema, seekerRegistrationSchema, recruiterRegistrationSchema } from '@/features/forms/schemas'
 import { useAuth } from './useAuth'
 import { homeFor } from '@/app/routes'
-import { Button, Field, InlineError, SelectInput, TextInput, TextArea, Notice } from '@/components/ui'
-=======
-import { useForm, type FieldErrors, type FieldValues } from 'react-hook-form'
-import { LockKeyhole, UserRound } from 'lucide-react'
-import { credentialsSchema, registrationSchema, recruiterRegistrationSchema } from '@/features/forms/schemas'
-import { useAuth } from './useAuth'
-import { homeFor } from '@/app/routes'
-import { Button, DirectionalArrow, Field, InlineError, TextInput, TextArea, Notice } from '@/components/ui'
+import { Button, DirectionalArrow, Field, InlineError, SelectInput, TextInput, TextArea, Notice } from '@/components/ui'
 import { useLanguage } from '@/i18n/useLanguage'
 import { messages, type MessageKey } from '@/i18n/messages'
->>>>>>> 5394fcdb9ff4310be34c9a8584b9f3783ae944d2
 
 type CredentialsForm = { email: string; password: string }
 type SeekerForm = CredentialsForm & { firstName: string; lastName: string; gender: 'male' | 'female' }
-type RecruiterForm = CredentialsForm & { firstName: string; lastName: string; companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string; contactPhone: string }
-
+type RecruiterForm = SeekerForm & { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string; contactPhone: string }
 
 function setValidationErrors(
   issues: { path: PropertyKey[]; message: string; code?: string }[],
@@ -86,22 +76,7 @@ function SeekerRegistration() {
   const { register, handleSubmit, setError: setFieldError, formState: { errors } } = useForm<SeekerForm>()
   const submit = handleSubmit(async (form) => {
     setError(null)
-<<<<<<< HEAD
     const parsed = seekerRegistrationSchema.safeParse(form)
-    
-    if (!parsed.success) { setValidationErrors(parsed.error.issues, setFieldError as never); return }
-    setBusy(true)
-    try { await registerSeeker(parsed.data); setCreated(true) } catch (reason) { setError(reason) } finally { setBusy(false) }
-  })
-  if (created) return <RegistrationSuccess title="تم إنشاء حسابك" detail="أصبح بإمكانك تسجيل الدخول وبناء ملفك المهني." />
-  return <main className="content-wrap auth-wrap"><section className="auth-panel auth-panel-wide"><div className="auth-symbol"><UserRound size={22} /></div><h1>ابدأ مسارك المهني</h1><p>أنشئ حسابًا للبحث عن الوظائف والتدريبات ومتابعة طلباتك.</p><form className="stack-form two-col-form" onSubmit={submit} noValidate>
-    <Field label="الاسم الأول" error={fieldError(errors as FieldErrors<FieldValues>, 'firstName')}><TextInput autoComplete="given-name" {...register('firstName')} /></Field><Field label="اسم العائلة" error={fieldError(errors as FieldErrors<FieldValues>, 'lastName')}><TextInput autoComplete="family-name" {...register('lastName')} /></Field>
-    <Field label="البريد الإلكتروني" error={fieldError(errors as FieldErrors<FieldValues>, 'email')}><TextInput type="email" autoComplete="email" dir="ltr" {...register('email')} /></Field><Field label="كلمة المرور" hint="10 أحرف على الأقل، مع حرف كبير وصغير ورقم." error={fieldError(errors as FieldErrors<FieldValues>, 'password')}><TextInput type="password" autoComplete="new-password" dir="ltr" {...register('password')} /></Field>
-    <Field label="النوع" error={fieldError(errors as FieldErrors<FieldValues>, 'gender')}><SelectInput defaultValue="" {...register('gender')}><option value="">اختر النوع</option><option value="male">ذكر</option><option value="female">أنثى</option></SelectInput></Field>
-    <div className="form-full"><InlineError error={error} /><Button type="submit" busy={busy}>إنشاء حساب</Button></div>
-  </form><p className="auth-foot">لديك حساب بالفعل؟ <Link to="/login">تسجيل الدخول</Link></p><div className="auth-switch">تمثل شركة؟ <Link to="/register/recruiter">أنشئ حساب جهة عمل</Link></div></section></main>
-=======
-    const parsed = registrationSchema.safeParse(form)
     if (!parsed.success) { setValidationErrors(parsed.error.issues, setFieldError as never, t); return }
     setBusy(true)
     try { await registerSeeker(parsed.data); setCreated(true) } catch (reason) { setError(reason) } finally { setBusy(false) }
@@ -110,9 +85,9 @@ function SeekerRegistration() {
   return <main className="content-wrap auth-wrap"><section className="auth-panel auth-panel-wide"><div className="auth-symbol"><UserRound size={22} /></div><h1>{t('startCareerTitle')}</h1><p>{t('startCareerSubtitle')}</p><form className="stack-form two-col-form" onSubmit={submit} noValidate>
     <Field label={t('firstName')} error={fieldError(errors as FieldErrors<FieldValues>, 'firstName')}><TextInput autoComplete="given-name" {...register('firstName')} /></Field><Field label={t('lastName')} error={fieldError(errors as FieldErrors<FieldValues>, 'lastName')}><TextInput autoComplete="family-name" {...register('lastName')} /></Field>
     <Field label={t('email')} error={fieldError(errors as FieldErrors<FieldValues>, 'email')}><TextInput type="email" autoComplete="email" dir="ltr" {...register('email')} /></Field><Field label={t('password')} hint={t('passwordHint')} error={fieldError(errors as FieldErrors<FieldValues>, 'password')}><TextInput type="password" autoComplete="new-password" dir="ltr" {...register('password')} /></Field>
+    <Field label={t('gender')} error={fieldError(errors as FieldErrors<FieldValues>, 'gender')}><SelectInput defaultValue="" {...register('gender')}><option value="">{t('chooseGender')}</option><option value="male">{t('male')}</option><option value="female">{t('female')}</option></SelectInput></Field>
     <div className="form-full"><InlineError error={error} /><Button type="submit" busy={busy}>{t('signUp')}</Button></div>
   </form><p className="auth-foot">{t('alreadyHaveAccount')} <Link to="/login">{t('signIn')}</Link></p><div className="auth-switch">{t('representCompany')} <Link to="/register/recruiter">{t('createEmployerAccount')}</Link></div></section></main>
->>>>>>> 5394fcdb9ff4310be34c9a8584b9f3783ae944d2
 }
 
 function RecruiterRegistration() {
