@@ -11,6 +11,7 @@ const JobsPage = lazy(() => import('@/features/jobs/PublicJobs').then((module) =
 const JobDetailsPage = lazy(() => import('@/features/jobs/PublicJobs').then((module) => ({ default: module.JobDetailsPage })))
 const LoginPage = lazy(() => import('@/features/auth/AuthPages').then((module) => ({ default: module.LoginPage })))
 const RegisterPage = lazy(() => import('@/features/auth/AuthPages').then((module) => ({ default: module.RegisterPage })))
+const AccountPage = lazy(() => import('@/features/account/AccountPage').then((module) => ({ default: module.AccountPage })))
 const SeekerDashboard = lazy(() => import('@/features/seeker/SeekerPages').then((module) => ({ default: module.SeekerDashboard })))
 const SeekerProfile = lazy(() => import('@/features/seeker/SeekerPages').then((module) => ({ default: module.SeekerProfile })))
 const SeekerApplications = lazy(() => import('@/features/seeker/SeekerPages').then((module) => ({ default: module.SeekerApplications })))
@@ -59,6 +60,7 @@ export function App() {
           <Route path="/login" element={user ? <Navigate to={homeFor(user.roles[0])} replace /> : <LoginPage />} />
           <Route path="/register/:kind" element={user ? <Navigate to={homeFor(user.roles[0])} replace /> : <RegisterPage />} />
           <Route element={<Protected roles={['JobSeeker', 'Recruiter', 'Admin', 'UniversityRepresentative']} />}>
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
           <Route element={<Protected roles={['JobSeeker']} />}>

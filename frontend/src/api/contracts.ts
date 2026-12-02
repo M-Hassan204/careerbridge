@@ -17,6 +17,10 @@ export interface User {
   isSuspended: boolean
 }
 
+export interface AccountDetails { id: string; email: string; firstName: string; lastName: string; phoneNumber: string | null }
+export interface UpdateAccountRequest { firstName: string; lastName: string; phoneNumber: string | null; currentPassword: string }
+export interface ChangePasswordRequest { currentPassword: string; newPassword: string; confirmNewPassword: string }
+
 export interface Page<T> {
   items: T[]
   page: number

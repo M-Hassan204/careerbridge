@@ -34,7 +34,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {user ? <><NavLink to="/jobs">استكشف الفرص</NavLink>{links.map((item) => <NavLink key={item.to} to={item.to}>{item.label}</NavLink>)}</> : <><NavLink to="/jobs">الوظائف والتدريبات</NavLink><a href="#how-it-works">كيف تبدأ</a></>}
         </nav>
         <div className="header-actions">
-          {user ? <><NotificationBell /><span className="user-name"><UserRound size={16} />{user.firstName}</span><button className="button button-quiet logout-button" onClick={() => void logout()}><LogOut size={16} /><span>خروج</span></button></> : <><Link className="login-link" to="/login">تسجيل الدخول</Link><Link className="button button-primary header-cta" to="/register/job-seeker">إنشاء حساب <ChevronDown size={15} /></Link></>}
+          {user ? <><NotificationBell /><Link className="user-name" to="/account" aria-label={`الملف الشخصي: ${user.firstName}`}><span className="user-avatar" aria-hidden="true"><UserRound size={16} /></span><span className="user-full-name">{user.firstName}</span></Link><button className="button button-quiet logout-button" onClick={() => void logout()}><LogOut size={16} /><span>خروج</span></button></> : <><Link className="login-link" to="/login">تسجيل الدخول</Link><Link className="button button-primary header-cta" to="/register/job-seeker">إنشاء حساب <ChevronDown size={15} /></Link></>}
         </div>
       </div>
     </header>

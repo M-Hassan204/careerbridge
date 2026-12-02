@@ -48,4 +48,21 @@ public sealed class AuthController(AuthService auth, IAntiforgery antiforgery) :
     [HttpGet("me")]
     [Authorize]
     public async Task<ActionResult<UserDto>> Current(CancellationToken ct) => Ok(await auth.CurrentAsync(ct));
+
+    [HttpGet("account")]
+    [Authorize]
+    public async Task<ActionResult<AccountDetailsDto>> Account(CancellationToken ct) => Ok(await auth.AccountAsync(CurrentUserId, ct));
+
+    [HttpPut("account")]
+    [Authorize]
+    public async Task<ActionResult<AccountDetailsDto>> UpdateAccount(UpdateAccountRequest request, CancellationToken ct) =>
+        Ok(await auth.UpdateAccountAsync(CurrentUserId, request, ct));
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
+    {
+        await auth.ChangePasswordAsync(CurrentUserId, request, ct);
+        return NoContent();
+    }
 }

@@ -52,6 +52,49 @@ public sealed class IdentityGateway(
         return user is null ? null : await MapAsync(user);
     }
 
+    public async Task<AccountDetailsDto> GetAccountAsync(Guid userId, CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw AppException.NotFound();
+        return MapAccount(user);
+    }
+
+    public async Task<AccountDetailsDto> UpdateAccountAsync(Guid userId, UpdateAccountRequest request, CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw AppException.NotFound();
+        var firstName = ValidateAccountName(request.FirstName);
+        var lastName = ValidateAccountName(request.LastName);
+        var phoneNumber = ValidatePhoneNumber(request.PhoneNumber);
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword) || !await users.CheckPasswordAsync(user, request.CurrentPassword))
+            throw AppException.BadRequest("invalid_current_password", "كلمة المرور الحالية غير صحيحة.");
+
+        user.FirstName = firstName;
+        user.LastName = lastName;
+        user.PhoneNumber = phoneNumber;
+        var result = await users.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw AppException.BadRequest("account_update_failed", string.Join(" ", result.Errors.Select(error => error.Description)));
+        return MapAccount(user);
+    }
+
+    public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken ct)
+    {
+        var user = await users.FindByIdAsync(userId.ToString()) ?? throw AppException.NotFound();
+        if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword != request.ConfirmNewPassword)
+            throw AppException.BadRequest("password_confirmation_mismatch", "كلمتا المرور الجديدتان غير متطابقتين.");
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword))
+            throw AppException.BadRequest("invalid_current_password", "أدخل كلمة المرور الحالية.");
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            if (result.Errors.Any(error => error.Code == "PasswordMismatch"))
+                throw AppException.BadRequest("invalid_current_password", "كلمة المرور الحالية غير صحيحة.");
+            throw AppException.BadRequest("invalid_new_password", string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
+
+        await signIn.RefreshSignInAsync(user);
+    }
+
     public async Task<UserDto?> GetByIdAsync(Guid userId, CancellationToken ct)
     {
         var user = await users.FindByIdAsync(userId.ToString());
@@ -101,4 +144,22 @@ public sealed class IdentityGateway(
 
     private async Task<UserDto> MapAsync(ApplicationUser user) => new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName,
         (await users.GetRolesAsync(user)).ToArray(), user.IsSuspended);
+
+    private static AccountDetailsDto MapAccount(ApplicationUser user) =>
+        new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, user.PhoneNumber);
+
+    private static string ValidateAccountName(string value) =>
+        !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= 80
+            ? value.Trim()
+            : throw AppException.BadRequest("invalid_name", "الاسم مطلوب ويجب ألا يتجاوز 80 حرفًا.");
+
+    private static string? ValidatePhoneNumber(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var phone = value.Trim();
+        var digits = phone.Count(character => character is >= '0' and <= '9');
+        if (phone.Length > 32 || digits is < 7 or > 15 || phone.Any(character => !(character is >= '0' and <= '9') && !"+ ()-".Contains(character)))
+            throw AppException.BadRequest("invalid_phone_number", "أدخل رقم هاتف صحيحًا من 7 إلى 15 رقمًا.");
+        return phone;
+    }
 }

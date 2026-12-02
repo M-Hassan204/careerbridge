@@ -53,7 +53,9 @@ svg { flex: 0 0 auto; }
 .notification-bell { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid rgb(255 255 255 / 28%); border-radius: 50%; color: #f2faf7; text-decoration: none; transition: background-color .16s ease, border-color .16s ease; }
 .notification-bell:hover { border-color: rgb(255 255 255 / 55%); background: rgb(255 255 255 / 10%); color: #fff; }
 .notification-count { position: absolute; inset-block-start: -5px; inset-inline-end: -6px; min-width: 19px; height: 19px; display: grid; place-items: center; border: 2px solid var(--navy); border-radius: 999px; padding-inline: 4px; background: #8fd8c5; color: #102e3b; font-size: 10px; font-weight: 700; line-height: 1; }
-.user-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #f3f7f5; }
+.user-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #f3f7f5; text-decoration: none; }
+.user-name:hover { color: #fff; }
+.user-avatar { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 38%); border-radius: 50%; background: rgb(255 255 255 / 10%); }
 .mobile-menu { display: none !important; color: #fff !important; }
 .site-content { flex: 1; }
 .content-wrap { width: min(1160px, calc(100% - 52px)); margin: 0 auto; padding: 45px 0 76px; }
@@ -246,6 +248,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .form-section > h2 { margin: 0 0 6px; color: var(--navy); font-size: 21px; }
 .form-section > p { margin: 0 0 17px; color: #576b70; }
 .profile-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.account-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .record-list { border-top: 1px solid #e0e8e4; }
 .record-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #e5ebe8; }
 .record-actions, .form-buttons { display: flex; align-items: center; gap: 7px; }
@@ -518,7 +521,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
   .mobile-menu { display: inline-flex !important; order: 3; margin-inline-start: auto; padding: 7px !important; }
   .header-actions { margin-inline-start: auto; }
   .notification-bell { width: 37px; height: 37px; }
-  .user-name { display: none; }
+  .user-full-name { display: none; }
   .header-actions .logout-button { min-height: 37px; padding: 6px 10px; font-size: 13px; }
   .main-nav { display: none; order: 4; flex-basis: 100%; padding: 8px 0 15px; flex-direction: column; align-items: stretch; gap: 0; }
   .main-nav.is-open { display: flex; }
@@ -559,7 +562,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
   .detail-layout { grid-template-columns: 1fr; gap: 24px; }
   .apply-panel { position: static; }
   .dashboard-columns, .recruiter-columns { grid-template-columns: 1fr; gap: 28px; }
-  .profile-sections { grid-template-columns: 1fr; gap: 0; }
+  .profile-sections, .account-settings-grid { grid-template-columns: 1fr; gap: 0; }
   .skill-form { grid-template-columns: 1fr 1fr; }
   .skill-form > .field:first-child { grid-column: 1 / -1; }
   .resume-layout { grid-template-columns: 1fr; }

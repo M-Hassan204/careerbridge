@@ -3,6 +3,9 @@ using CareerBridge.Domain;
 namespace CareerBridge.Application.Contracts;
 
 public sealed record UserDto(Guid Id, string Email, string FirstName, string LastName, IReadOnlyList<string> Roles, bool IsSuspended = false);
+public sealed record AccountDetailsDto(Guid Id, string Email, string FirstName, string LastName, string? PhoneNumber);
+public sealed record UpdateAccountRequest(string FirstName, string LastName, string? PhoneNumber, string CurrentPassword);
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword, string ConfirmNewPassword);
 public sealed record UserSummaryDto(Guid Id, string Email, string FirstName, string LastName, bool IsSuspended, IReadOnlyList<string> Roles);
 public sealed record RegisterJobSeekerRequest(string Email, string Password, string FirstName, string LastName);
 public sealed record RegisterRecruiterRequest(string Email, string Password, string FirstName, string LastName,

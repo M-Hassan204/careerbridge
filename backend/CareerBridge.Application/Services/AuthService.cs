@@ -33,6 +33,14 @@ public sealed class AuthService(IApplicationDbContext db, IIdentityGateway ident
     public async Task<UserDto> CurrentAsync(CancellationToken ct) =>
         await identity.GetCurrentAsync(ct) ?? throw AppException.Unauthorized();
 
+    public Task<AccountDetailsDto> AccountAsync(Guid userId, CancellationToken ct) => identity.GetAccountAsync(userId, ct);
+
+    public Task<AccountDetailsDto> UpdateAccountAsync(Guid userId, UpdateAccountRequest request, CancellationToken ct) =>
+        identity.UpdateAccountAsync(userId, request, ct);
+
+    public Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken ct) =>
+        identity.ChangePasswordAsync(userId, request, ct);
+
     public Task LogoutAsync(CancellationToken ct) => identity.SignOutAsync(ct);
 
     private static void ValidateName(string value)
