@@ -9,10 +9,10 @@ colors:
   paper: "#F5F6F2"
   ink: "#1D2B32"
   muted: "#52676D"
-  line: "#CBD9D4"
+  line: "#D5E0DC"
   soft-line: "#E8EEEB"
   white: "#FFFFFF"
-  review-amber: "#805300"
+  review-amber: "#8A5200"
   error-red: "#A83232"
   success-green: "#17664D"
 typography:
@@ -107,6 +107,8 @@ components:
 ---
 
 # Design System: Career Bridge
+
+This design specification describes the implemented UI conventions. The live tokens, responsive breakpoints, and reduced-motion rules are maintained in `frontend/src/styles.css`; feature-specific variations may use additional local CSS rules.
 
 ## Overview
 

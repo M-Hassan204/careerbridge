@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "بنية Career Bridge",
+    "locale": "ar",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-overview-20261202/architecture-overview.html",
+    "repository": {
+      "url": "https://github.com/M-Hassan204/careerbridge.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "0fc760b8189cc16804366e4755d6f2fb1b11d622"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "المستخدم والمتصفح",
+      "sublabel": "واجهة عربية أو إنجليزية",
+      "pos": [40, 250],
+      "size": [152, 68],
+      "sources": [{ "path": "frontend/src/app/App.tsx", "line": 51 }]
+    },
+    {
+      "id": "react",
+      "type": "frontend",
+      "label": "تطبيق React",
+      "sublabel": "React · TypeScript · Vite",
+      "pos": [330, 250],
+      "size": [170, 76],
+      "sources": [
+        { "path": "frontend/src/app/App.tsx", "line": 51 },
+        { "path": "frontend/src/api/client.ts", "line": 66 }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "ASP.NET Core API",
+      "sublabel": "Controllers · /api/v1 · Cookie + CSRF",
+      "pos": [690, 250],
+      "size": [198, 76],
+      "sources": [
+        { "path": "backend/CareerBridge.Api/Program.cs", "line": 15, "end_line": 16 },
+        { "path": "backend/CareerBridge.Api/Program.cs", "line": 64 }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Application + Domain",
+      "sublabel": "قواعد الاستخدام ونماذج المجال",
+      "pos": [1070, 250],
+      "size": [202, 76],
+      "sources": [
+        { "path": "backend/CareerBridge.Application/DependencyInjection.cs", "line": 8, "end_line": 19 },
+        { "path": "backend/CareerBridge.Application/Services/ResumeService.cs", "line": 10 }
+      ]
+    },
+    {
+      "id": "sql",
+      "type": "database",
+      "label": "SQL Server",
+      "sublabel": "EF Core · Identity · migrations",
+      "pos": [1080, 90],
+      "size": [174, 72],
+      "sources": [
+        { "path": "backend/CareerBridge.Infrastructure/DependencyInjection.cs", "line": 20, "end_line": 22 },
+        { "path": "backend/CareerBridge.Infrastructure/Persistence/CareerBridgeDbContext.cs", "line": 15 }
+      ]
+    },
+    {
+      "id": "pdf",
+      "type": "backend",
+      "label": "إنشاء السيرة PDF",
+      "sublabel": "QuestPDF · عربي / إنجليزي",
+      "pos": [1080, 420],
+      "size": [174, 72],
+      "sources": [
+        { "path": "backend/CareerBridge.Application/Services/ResumeService.cs", "line": 10 },
+        { "path": "backend/CareerBridge.Infrastructure/Files/QuestPdfResumeGenerator.cs", "line": 9 }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "ملفات محلية خاصة",
+      "sublabel": "خارج web root",
+      "pos": [1080, 570],
+      "size": [174, 70],
+      "sources": [{ "path": "backend/CareerBridge.Infrastructure/Files/LocalFileStorage.cs", "line": 8 }]
+    }
+  ],
+  "connections": [
+    { "id": "browser-react", "from": "browser", "to": "react", "label": "إدخال المستخدم", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "react-api", "from": "react", "to": "api", "label": "JSON + CSRF", "variant": "security", "fromSide": "right", "toSide": "left" },
+    { "id": "api-services", "from": "api", "to": "services", "label": "نداء الخدمة", "fromSide": "right", "toSide": "left" },
+    { "id": "services-sql", "from": "services", "to": "sql", "label": "قراءة وكتابة عبر EF Core", "fromSide": "top", "toSide": "bottom" },
+    { "id": "services-pdf", "from": "services", "to": "pdf", "label": "طلب توليد أو تنزيل السيرة", "fromSide": "bottom", "toSide": "top" },
+    { "id": "pdf-files", "from": "pdf", "to": "files", "label": "حفظ واسترجاع PDF" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "حدود التشغيل",
+      "items": [
+        "الواجهة والخادم يعملان كتطبيق ويب وAPI؛ الـbackend modular monolith.",
+        "قاعدة البيانات SQL Server؛ ASP.NET Core Identity يدير الحسابات والجلسات.",
+        "تخزين PDF المحلي إعداد MVP؛ النشر الإنتاجي يحتاج تخزينًا خاصًا دائمًا."
+      ]
+    }
+  ]
+}

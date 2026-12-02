@@ -1,13 +1,15 @@
-# Registered users
+# الحسابات المحلية والتجريبية
 
-Snapshot of the local Career Bridge database as of 2026-11-24.
+الحسابات الفعلية تعتمد على قاعدة البيانات المحلية وإعدادات التشغيل؛ لا تمثل قائمة ثابتة في المستودع. لا يوثق هذا الملف رسائل بريد شخصية أو كلمات مرور أو بيانات اعتماد حقيقية.
 
-| Name | Email | Role | Password |
-| --- | --- | --- | --- |
-| Mohamed Hassan | workmoox@gmail.com | Job seeker | Not retrievable; stored as a hash |
-| مريم الشركة | recruiter.demo@careerbridge.test | Recruiter (demo) | Not retrievable; stored as a hash |
-| أحمد الجامعة | university.demo@careerbridge.test | University representative (demo) | Not retrievable; stored as a hash |
-| سارة الطالبة | student.demo@careerbridge.test | Job seeker (demo) | Not retrievable; stored as a hash |
-| Platform Admin | admin@careerbridge.test | Administrator | `N7vQ4xK9mR2dT8pL5cB3wH6a` |
+## حساب الإدارة
 
-This is a snapshot and does not update automatically when accounts change. Existing passwords cannot be read back from the database.
+يمكن إنشاء أول مدير عبر `Admin__Email` و`Admin__Password` قبل بدء الـAPI. ينشئ `DatabaseSeeder` الحساب ويمنحه دور `Admin` عند غياب الحساب، ولا يتيح التسجيل العام هذا الدور. راجع خطوات الإعداد في [README الرئيسي](../README.md).
+
+## حسابات العرض
+
+تُنشأ بيانات العرض فقط عند تشغيل الـAPI في بيئة Development مع `DemoData__Enabled=true` وتوفير كلمة مرور محلية عبر `DemoData__Password`. الحسابات هي `recruiter.demo@careerbridge.test` و`university.demo@careerbridge.test` و`student.demo@careerbridge.test`. لا تحفظ كلمة المرور أو أي سر في Git. بيانات العرض قابلة للتغيير وتُنشأ فقط في قاعدة التطوير.
+
+## بيانات محلية قائمة
+
+إذا وجدت حسابات أخرى في قاعدة بيانات المطور، فهي تخص تلك القاعدة وليست بيانات تسليم موثوقة أو جزءًا من إعداد المشروع. كلمات المرور لا يمكن استرجاعها من قاعدة البيانات؛ أنشئ بيانات محلية جديدة بدل تدوينها هنا.

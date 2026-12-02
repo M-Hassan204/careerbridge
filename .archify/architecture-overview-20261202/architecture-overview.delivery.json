@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "06865c99-6ddf-4030-a5a5-f03166d3e036",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "G:\\1\\Depi\\Project\\.archify\\architecture-overview-20261202\\candidate.json",
+  "output": "G:\\1\\Depi\\Project\\.archify\\architecture-overview-20261202\\architecture-overview.html",
+  "specification": {
+    "sha256": "413361e8d411f67fdda97be07429b856e09ad0b30d2f1d6c4a4b1e1f6bd5115b",
+    "bytes": 4505
+  },
+  "artifact": {
+    "sha256": "6009c715ec234dcb28568fa613d47428030569eac9dee41e2a3453302e1226be",
+    "bytes": 851273
+  }
+}

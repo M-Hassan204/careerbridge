@@ -7,7 +7,7 @@ The project is an Arabic-first React application with Arabic and English interfa
 ## Requirements
 
 - .NET 10 SDK
-- Node.js 22 or newer and npm
+- Node.js 22.12 or newer and npm
 - SQL Server 2022 or Azure SQL; local Windows SQL Server works with the development settings
 
 ## Start locally
@@ -82,7 +82,10 @@ npm run build --prefix frontend
 - `backend`: Domain, Application, Infrastructure, API, and SQL Server migrations.
 - `frontend`: React/TypeScript application.
 - `docs`: product analysis, data model, diagrams, and project plan.
+- [`docs/PROJECT_GUIDE_AR.md`](docs/PROJECT_GUIDE_AR.md): Arabic guide to the codebase, roles, request flow, data, and local development.
 - `PRODUCT.md`: implementation scope and product truth.
+
+For the codebase map, API routes, key workflows, and how the documents relate to the running implementation, start with the [project guide](docs/PROJECT_GUIDE_AR.md) and [documentation index](docs/README.md).
 
 ## Decisions and limits
 

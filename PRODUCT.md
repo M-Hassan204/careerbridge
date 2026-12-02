@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React and TypeScript with Vite on the frontend, ASP.NET Core 10 with SQL Server and Entity Framework Core on the backend, organized as a Clean Architecture modular monolith. This stack is specified in `docs/agent steps.md`.
+React and TypeScript with Vite on the frontend, ASP.NET Core 10 with SQL Server and Entity Framework Core on the backend, organized as a layered modular monolith. For implementation entry points, see `docs/PROJECT_GUIDE_AR.md`.
 
 ## Users
 

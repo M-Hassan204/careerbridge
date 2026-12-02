@@ -1,40 +1,41 @@
+%% Conceptual EERD reconciled with CareerBridgeDbContext and EntityConfigurations.
+%% Identity tables are abbreviated; see ASP.NET Core Identity schema for the full set.
 erDiagram
-    USERS ||--o| JOB_SEEKER_PROFILES : owns
-    USERS ||--o| COMPANIES : owns
-    USERS ||--o{ USER_ROLES : assigned
-    ROLES ||--o{ USER_ROLES : grants
-    USERS ||--o{ USER_NOTIFICATIONS : receives
-    USERS ||--o{ UNIVERSITY_REPRESENTATIVES : authorized
-    UNIVERSITIES ||--o{ UNIVERSITY_REPRESENTATIVES : appoints
+    ASPNET_USERS ||--o| JOB_SEEKER_PROFILES : owns
+    ASPNET_USERS ||--o| COMPANIES : owns
+    ASPNET_USERS ||--o| UNIVERSITY_REPRESENTATIVES : account
+    UNIVERSITIES ||--o{ UNIVERSITY_REPRESENTATIVES : assigns
+    UNIVERSITIES o|--o{ JOB_SEEKER_PROFILES : requested_affiliation
+    ASPNET_USERS ||--o{ USER_NOTIFICATIONS : receives
 
     COMPANIES ||--o{ JOBS : publishes
     CATEGORIES ||--o{ JOBS : classifies
+    CATEGORIES ||--o{ SKILLS : groups
     JOBS ||--o{ JOB_SKILLS : requires
-    SKILLS ||--o{ JOB_SKILLS : listed
+    SKILLS ||--o{ JOB_SKILLS : selected
+    JOB_SEEKER_PROFILES ||--o{ USER_SKILLS : demonstrates
+    SKILLS ||--o{ USER_SKILLS : referenced
 
-    JOB_SEEKER_PROFILES ||--o{ USER_SKILLS : has
-    SKILLS ||--o{ USER_SKILLS : demonstrated
-    JOB_SEEKER_PROFILES ||--o{ EDUCATIONS : studied
-    JOB_SEEKER_PROFILES ||--o{ EXPERIENCES : worked
+    JOB_SEEKER_PROFILES ||--o{ EDUCATIONS : records
+    JOB_SEEKER_PROFILES ||--o{ EXPERIENCES : records
+    JOB_SEEKER_PROFILES ||--o{ PROJECTS : records
     JOB_SEEKER_PROFILES ||--o{ RESUMES : creates
-    UNIVERSITIES o|--o{ JOB_SEEKER_PROFILES : affiliation_request
-
     JOB_SEEKER_PROFILES ||--o{ JOB_APPLICATIONS : submits
     JOBS ||--o{ JOB_APPLICATIONS : receives
-    RESUMES o|--o{ JOB_APPLICATIONS : attached
-    UNIVERSITIES ||--o{ UNIVERSITY_RECOMMENDATIONS : recommends
-    JOBS ||--o{ UNIVERSITY_RECOMMENDATIONS : recommended
-    USERS ||--o{ UNIVERSITY_RECOMMENDATIONS : recommends
-    UNIVERSITIES ||--o{ UNIVERSITY_STUDENT_REFERRALS : sends
-    JOBS ||--o{ UNIVERSITY_STUDENT_REFERRALS : referred_for
-    JOB_SEEKER_PROFILES ||--o{ UNIVERSITY_STUDENT_REFERRALS : receives
-    USERS ||--o{ UNIVERSITY_STUDENT_REFERRALS : created_by
-    UNIVERSITY_STUDENT_REFERRALS o|--o| JOB_APPLICATIONS : converts_to
+    RESUMES o|--o{ JOB_APPLICATIONS : optionally_attached
 
     JOB_SEEKER_PROFILES ||--o{ SAVED_JOBS : saves
     JOBS ||--o{ SAVED_JOBS : bookmarked
+    UNIVERSITIES ||--o{ UNIVERSITY_RECOMMENDATIONS : recommends
+    JOBS ||--o{ UNIVERSITY_RECOMMENDATIONS : recommended
+    ASPNET_USERS ||--o{ UNIVERSITY_RECOMMENDATIONS : created_by
+    UNIVERSITIES ||--o{ UNIVERSITY_STUDENT_REFERRALS : sends
+    JOBS ||--o{ UNIVERSITY_STUDENT_REFERRALS : referred_for
+    JOB_SEEKER_PROFILES ||--o{ UNIVERSITY_STUDENT_REFERRALS : receives
+    ASPNET_USERS ||--o{ UNIVERSITY_STUDENT_REFERRALS : created_by
+    JOB_APPLICATIONS o|--o| UNIVERSITY_STUDENT_REFERRALS : may_result_from
 
-    USERS {
+    ASPNET_USERS {
         guid Id PK
         string Email UK
         string PasswordHash
@@ -42,84 +43,138 @@ erDiagram
         string LastName
         bool IsSuspended
     }
-    ROLES {
-        guid Id PK
-        string Name UK
-    }
-    UNIVERSITIES {
-        guid Id PK
-        string Name
-        string Location
-        string ContactEmail
-    }
-    UNIVERSITY_REPRESENTATIVES {
-        guid UniversityId PK,FK
-        guid UserId PK,FK
-        bool Active
-    }
-    USER_ROLES {
-        guid UserId PK,FK
-        guid RoleId PK,FK
-    }
     JOB_SEEKER_PROFILES {
         guid Id PK
-        guid UserId FK,UK
-        guid UniversityId FK
-        string UniversityStudentId
-        string Headline
-        string Location
+        guid UserId FK_UK
+        guid UniversityId FK_nullable
+        string UniversityStudentId_nullable
         string UniversityAffiliationStatus
         bool UniversityRecommendationsConsent
         bool UniversityReferralConsent
-        datetimeoffset UniversityRequestedAt
-        datetimeoffset UniversityReviewedAt
+        string Headline_nullable
+        string Summary_nullable
+        string Location_nullable
+        string Gender_nullable
+        datetimeoffset UniversityRequestedAt_nullable
+        datetimeoffset UniversityReviewedAt_nullable
+        string UniversityReviewNote_nullable
     }
     COMPANIES {
         guid Id PK
-        guid OwnerUserId FK,UK
+        guid OwnerUserId FK_UK
         string Name
+        string Location
+        string Industry
+        string Description
+        string WebsiteUrl_nullable
+        string ContactPhone_nullable
         string ReviewStatus
+        string ReviewReason_nullable
+        datetimeoffset CreatedAt
+    }
+    UNIVERSITIES {
+        guid Id PK
+        string Name UK
+        string Location
+        string Slug UK
+        string WebsiteUrl_nullable
+        bool IsActive
+    }
+    UNIVERSITY_REPRESENTATIVES {
+        guid UserId PK_FK
+        guid UniversityId FK
+        datetimeoffset CreatedAt
     }
     CATEGORIES {
         guid Id PK
         string Name
         string Slug UK
+        bool IsActive
     }
     SKILLS {
         guid Id PK
-        string Name UK
+        guid CategoryId FK
+        string Name
+        bool IsActive
     }
     JOBS {
         guid Id PK
         guid CompanyId FK
         guid CategoryId FK
         string Title
+        string Description
+        string Location
         string OpportunityType
+        string WorkMode
         string Status
-        datetimeoffset ClosingAt
-        rowversion RowVersion
+        decimal MinimumSalary_nullable
+        decimal MaximumSalary_nullable
+        string SalaryCurrency
+        datetimeoffset ClosingAt_nullable
+        datetimeoffset PublishedAt_nullable
+        bytes RowVersion
     }
     JOB_SKILLS {
-        guid JobId PK,FK
-        guid SkillId PK,FK
+        guid JobId PK_FK
+        guid SkillId PK_FK
     }
     USER_SKILLS {
-        guid JobSeekerProfileId PK,FK
-        guid SkillId PK,FK
+        guid ProfileId PK_FK
+        guid SkillId PK_FK
         string Proficiency
         decimal YearsOfExperience
     }
     EDUCATIONS {
         guid Id PK
-        guid JobSeekerProfileId FK
+        guid ProfileId FK
         string Institution
         string Degree
+        string FieldOfStudy
+        date StartDate
+        date EndDate_nullable
     }
     EXPERIENCES {
         guid Id PK
-        guid JobSeekerProfileId FK
+        guid ProfileId FK
         string EmployerName
         string JobTitle
+        string Description
+        date StartDate
+        date EndDate_nullable
+        bool IsCurrent
+    }
+    PROJECTS {
+        guid Id PK
+        guid ProfileId FK
+        string Title
+        string Description
+        string Url_nullable
+        datetimeoffset CreatedAt
+    }
+    RESUMES {
+        guid Id PK
+        guid ProfileId FK
+        string Title
+        string ContentJson
+        string PdfStorageKey_nullable
+        bool IsDefault
+        datetimeoffset UpdatedAt
+    }
+    JOB_APPLICATIONS {
+        guid Id PK
+        guid JobId FK
+        guid ProfileId FK
+        guid ResumeId FK_nullable
+        string Status
+        string CoverLetter_nullable
+        datetimeoffset AppliedAt
+        datetimeoffset UpdatedAt
+        bytes RowVersion
+    }
+    SAVED_JOBS {
+        guid ProfileId PK_FK
+        guid JobId PK_FK
+        datetimeoffset SavedAt
     }
     UNIVERSITY_RECOMMENDATIONS {
         guid Id PK
@@ -128,39 +183,18 @@ erDiagram
         guid CreatedByUserId FK
         datetimeoffset CreatedAt
     }
-    RESUMES {
-        guid Id PK
-        guid JobSeekerProfileId FK
-        string Title
-        string ContentJson
-        string PdfStorageKey
-        bool IsDefault
-    }
-    JOB_APPLICATIONS {
-        guid Id PK
-        guid JobId FK
-        guid JobSeekerProfileId FK
-        guid ResumeId FK
-        string Status
-        datetimeoffset AppliedAt
-        rowversion RowVersion
-    }
     UNIVERSITY_STUDENT_REFERRALS {
         guid Id PK
         guid UniversityId FK
         guid JobId FK
         guid ProfileId FK
         guid CreatedByUserId FK
+        guid ApplicationId FK_nullable_UK
         string Status
+        string RecruiterReason_nullable
         datetimeoffset CreatedAt
-        datetimeoffset RecruiterReviewedAt
-        datetimeoffset StudentRespondedAt
-        guid ApplicationId FK
-    }
-    SAVED_JOBS {
-        guid JobSeekerProfileId PK,FK
-        guid JobId PK,FK
-        datetimeoffset SavedAt
+        datetimeoffset RecruiterReviewedAt_nullable
+        datetimeoffset StudentRespondedAt_nullable
     }
     USER_NOTIFICATIONS {
         guid Id PK
@@ -170,5 +204,9 @@ erDiagram
         string Message
         string Path
         datetimeoffset CreatedAt
-        datetimeoffset ReadAt
+        datetimeoffset ReadAt_nullable
     }
+
+%% Notes: Identity also creates AspNetRoles, AspNetUserRoles and auth-token tables.
+%% ResumeEducation.Gpa is JSON content in Resumes.ContentJson; Education has no GPA column.
+%% Composite keys/indexes, nullable columns and delete behaviors are detailed in ../data-model.md.

@@ -31,3 +31,9 @@ test-results/
 .impeccable/questions/
 .impeccable/review/
 .impeccable/build/
+
+# Archify local review captures and temporary gate receipts
+.archify/*/review-*/
+.archify/*/*.browser-check.json
+.archify/*/*.finalize*.json
+.archify/*/*.visual-check.*

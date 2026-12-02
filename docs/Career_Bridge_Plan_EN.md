@@ -1,5 +1,7 @@
 # Career Bridge Project Plan
 
+> This is a scope and delivery plan; its week-by-week schedule is a planning estimate, not a live project status. For implemented technology and workflows, start with the [project guide](PROJECT_GUIDE_AR.md) and [run instructions](../README.md). Planned test or deployment work is not evidence that it has been completed.
+
 ## 1. Project Overview and Goal
 
 **Career Bridge** is a web platform that helps university students and recent graduates find jobs and internships, connect with the labor market, and prepare stronger applications.
