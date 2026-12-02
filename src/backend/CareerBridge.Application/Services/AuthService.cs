@@ -12,7 +12,7 @@ public sealed class AuthService(IApplicationDbContext db, IIdentityGateway ident
     {
         ValidateName(request.FirstName); ValidateName(request.LastName); ValidateEmail(request.Email);
         var user = await identity.CreateAsync(request.Email.Trim(), request.Password, request.FirstName.Trim(), request.LastName.Trim(), CareerRoles.JobSeeker, ct);
-        db.JobSeekerProfiles.Add(new JobSeekerProfile(user.Id, DateTimeOffset.UtcNow));
+        db.JobSeekerProfiles.Add(new JobSeekerProfile(user.Id, DateTimeOffset.UtcNow, request.Gender));
         await db.SaveChangesAsync(ct);
         return user;
     }

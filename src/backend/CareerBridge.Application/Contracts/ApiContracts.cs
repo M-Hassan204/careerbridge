@@ -4,7 +4,7 @@ namespace CareerBridge.Application.Contracts;
 
 public sealed record UserDto(Guid Id, string Email, string FirstName, string LastName, IReadOnlyList<string> Roles, bool IsSuspended = false);
 public sealed record UserSummaryDto(Guid Id, string Email, string FirstName, string LastName, bool IsSuspended, IReadOnlyList<string> Roles);
-public sealed record RegisterJobSeekerRequest(string Email, string Password, string FirstName, string LastName);
+public sealed record RegisterJobSeekerRequest(string Email, string Password, string FirstName, string LastName, Gender? Gender = null);
 public sealed record RegisterRecruiterRequest(string Email, string Password, string FirstName, string LastName,
     string CompanyName, string CompanyLocation, string Industry, string CompanyDescription, string? WebsiteUrl);
 public sealed record LoginRequest(string Email, string Password);

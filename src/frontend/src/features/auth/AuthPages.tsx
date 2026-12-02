@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams, useParams } from 'react-router'
 import { useForm, type FieldErrors, type FieldValues } from 'react-hook-form'
 import { ArrowLeft, LockKeyhole, UserRound } from 'lucide-react'
-import { credentialsSchema, registrationSchema, recruiterRegistrationSchema } from '@/features/forms/schemas'
+import { credentialsSchema, seekerRegistrationSchema, recruiterRegistrationSchema } from '@/features/forms/schemas'
 import { useAuth } from './useAuth'
 import { homeFor } from '@/app/routes'
-import { Button, Field, InlineError, TextInput, TextArea, Notice } from '@/components/ui'
+import { Button, Field, InlineError, SelectInput, TextInput, TextArea, Notice } from '@/components/ui'
 
 type CredentialsForm = { email: string; password: string }
-type SeekerForm = CredentialsForm & { firstName: string; lastName: string }
+type SeekerForm = CredentialsForm & { firstName: string; lastName: string; gender: string }
 type RecruiterForm = SeekerForm & { companyName: string; companyLocation: string; industry: string; companyDescription: string; websiteUrl: string }
 
 function setValidationErrors(issues: { path: PropertyKey[]; message: string }[], setError: (name: never, error: { type: string; message: string }) => void) {
@@ -61,7 +61,8 @@ function SeekerRegistration() {
   const { register, handleSubmit, setError: setFieldError, formState: { errors } } = useForm<SeekerForm>()
   const submit = handleSubmit(async (form) => {
     setError(null)
-    const parsed = registrationSchema.safeParse(form)
+    const parsed = seekerRegistrationSchema.safeParse(form)
+    
     if (!parsed.success) { setValidationErrors(parsed.error.issues, setFieldError as never); return }
     setBusy(true)
     try { await registerSeeker(parsed.data); setCreated(true) } catch (reason) { setError(reason) } finally { setBusy(false) }
@@ -70,6 +71,7 @@ function SeekerRegistration() {
   return <main className="content-wrap auth-wrap"><section className="auth-panel auth-panel-wide"><div className="auth-symbol"><UserRound size={22} /></div><h1>ابدأ مسارك المهني</h1><p>أنشئ حسابًا للبحث عن الوظائف والتدريبات ومتابعة طلباتك.</p><form className="stack-form two-col-form" onSubmit={submit} noValidate>
     <Field label="الاسم الأول" error={fieldError(errors as FieldErrors<FieldValues>, 'firstName')}><TextInput autoComplete="given-name" {...register('firstName')} /></Field><Field label="اسم العائلة" error={fieldError(errors as FieldErrors<FieldValues>, 'lastName')}><TextInput autoComplete="family-name" {...register('lastName')} /></Field>
     <Field label="البريد الإلكتروني" error={fieldError(errors as FieldErrors<FieldValues>, 'email')}><TextInput type="email" autoComplete="email" dir="ltr" {...register('email')} /></Field><Field label="كلمة المرور" hint="10 أحرف على الأقل، مع حرف كبير وصغير ورقم." error={fieldError(errors as FieldErrors<FieldValues>, 'password')}><TextInput type="password" autoComplete="new-password" dir="ltr" {...register('password')} /></Field>
+    <Field label="النوع" error={fieldError(errors as FieldErrors<FieldValues>, 'gender')}><SelectInput defaultValue="" {...register('gender')}><option value="">اختر النوع</option><option value="male">ذكر</option><option value="female">أنثى</option></SelectInput></Field>
     <div className="form-full"><InlineError error={error} /><Button type="submit" busy={busy}>إنشاء حساب</Button></div>
   </form><p className="auth-foot">لديك حساب بالفعل؟ <Link to="/login">تسجيل الدخول</Link></p><div className="auth-switch">تمثل شركة؟ <Link to="/register/recruiter">أنشئ حساب جهة عمل</Link></div></section></main>
 }

@@ -7,19 +7,23 @@ namespace CareerBridge.Domain.Accounts;
 public sealed class JobSeekerProfile
 {
     private JobSeekerProfile() { }
-
-    public JobSeekerProfile(Guid userId, DateTimeOffset createdAt)
+    public JobSeekerProfile(Guid userId, DateTimeOffset createdAt, Gender? gender = null)
     {
         Id = Guid.NewGuid();
         UserId = userId;
         CreatedAt = createdAt;
+        Gender = gender;
     }
+
+
 
     public Guid Id { get; private set; }
     public Guid UserId { get; private set; }
     public string? Headline { get; private set; }
     public string? Summary { get; private set; }
     public string? Location { get; private set; }
+    public Gender? Gender { get; private set; }
+
     public Guid? UniversityId { get; private set; }
     public string? UniversityStudentId { get; private set; }
     public bool UniversityRecommendationsConsent { get; private set; }

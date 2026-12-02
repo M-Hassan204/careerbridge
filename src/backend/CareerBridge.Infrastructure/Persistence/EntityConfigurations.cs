@@ -18,6 +18,8 @@ internal sealed class JobSeekerProfileConfiguration : IEntityTypeConfiguration<J
         b.ToTable("JobSeekerProfiles"); b.HasKey(x => x.Id); b.HasIndex(x => x.UserId).IsUnique();
         b.Property(x => x.Headline).HasMaxLength(120); b.Property(x => x.Summary).HasMaxLength(2000); b.Property(x => x.Location).HasMaxLength(120);
         b.Property(x => x.UniversityStudentId).HasMaxLength(80);
+        b.Property(x => x.Gender).HasConversion<string>().HasMaxLength(10);
+
         b.HasIndex(x => new { x.UniversityId, x.UniversityStudentId }).IsUnique()
             .HasFilter("[UniversityId] IS NOT NULL AND [UniversityStudentId] IS NOT NULL");
         b.Property(x => x.UniversityAffiliationStatus).HasConversion<string>().HasMaxLength(24).HasDefaultValue(UniversityAffiliationStatus.NotRequested);

@@ -16,6 +16,9 @@ export const registrationSchema = credentialsSchema.extend({
   firstName: requiredText(80),
   lastName: requiredText(80),
 })
+export const seekerRegistrationSchema = registrationSchema.extend({
+  gender: z.enum(['male', 'female'], { error: 'اختر ذكر أو أنثى.' }),
+})
 
 export const recruiterRegistrationSchema = registrationSchema.extend({
   companyName: requiredText(160),
