@@ -81,20 +81,81 @@ export function AdminCatalog() {
   const skillUpdate = useMutation({ mutationFn: ({ id, name, categoryId, isActive }: { id: string; name: string; categoryId: string; isActive: boolean }) => adminApi.updateSkill(id, name, categoryId, isActive), onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin-skills'] }); await client.invalidateQueries({ queryKey: ['public-skills'] }) }, onError: setError })
   const universityCreate = useMutation({ mutationFn: adminApi.createUniversity, onSuccess: async () => { setMessage('تم تسجيل الجامعة.'); await client.invalidateQueries({ queryKey: ['admin-universities'] }) }, onError: setError })
   const universityUpdate = useMutation({ mutationFn: ({ id, data }: { id: string; data: UniversityRequest }) => adminApi.updateUniversity(id, data), onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin-universities'] }); await client.invalidateQueries({ queryKey: ['public-universities'] }) }, onError: setError })
-  const representative = useMutation({ mutationFn: adminApi.createUniversityRepresentative, onSuccess: () => setMessage('تم إنشاء حساب ممثل الجامعة. أرسل بيانات الدخول عبر قناة آمنة خارج المنصة.') , onError: setError })
 
   function createCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const name = String(form.get('name') ?? '').trim(); const slug = String(form.get('slug') ?? '').trim(); if (name && slug) categoryCreate.mutate({ name, slug }) }
   function createSkill(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const name = String(form.get('name') ?? '').trim(); const categoryId = String(form.get('categoryId') ?? ''); if (name && categoryId) skillCreate.mutate({ name, categoryId }) }
   function createUniversity(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const item = { name: String(form.get('name') ?? '').trim(), location: String(form.get('location') ?? '').trim(), slug: String(form.get('slug') ?? '').trim(), isActive: true }; universityCreate.mutate(item) }
-  function createRepresentative(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const payload = { email: String(form.get('email') ?? ''), password: String(form.get('password') ?? ''), firstName: String(form.get('firstName') ?? ''), lastName: String(form.get('lastName') ?? ''), universityId: String(form.get('universityId') ?? '') }; representative.mutate(payload) }
   const loading = categories.isPending || skills.isPending || universities.isPending
   if (loading) return <main className="content-wrap"><Loading /></main>
   if (categories.isError || skills.isError || universities.isError) return <main className="content-wrap"><ErrorState error={categories.error ?? skills.error ?? universities.error} onRetry={() => { void categories.refetch(); void skills.refetch(); void universities.refetch() }} /></main>
-  return <main className="content-wrap"><PageTitle title="التصنيفات والجامعات" description="أدر قوائم المهارات والتخصصات والجامعات وحسابات ممثليها." />{message && <Notice>{message}</Notice>}<InlineError error={error} />
+  return <main className="content-wrap"><PageTitle title="التصنيفات والجامعات" description="أدر التخصصات والمهارات والجامعات." />{message && <Notice>{message}</Notice>}<InlineError error={error} />
     <div className="catalog-grid"><section className="form-section"><h2>التخصصات</h2><form className="compact-form catalog-create" onSubmit={createCategory}><Field label="اسم التصنيف"><TextInput name="name" required maxLength={100} /></Field><Field label="الرابط (بالإنجليزية)"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="computer-science" /></Field><Button type="submit" variant="secondary" busy={categoryCreate.isPending}><Plus size={15} /> إضافة</Button></form><div className="catalog-list">{categories.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small dir="ltr">{item.slug}</small></div><Button variant={item.isActive === false ? 'secondary' : 'quiet'} onClick={() => categoryUpdate.mutate({ id: item.id, name: item.name, slug: item.slug, isActive: item.isActive === false })}>{item.isActive === false ? 'تفعيل' : 'إيقاف'}</Button></div>)}</div></section>
       <section className="form-section"><h2>المهارات</h2><form className="compact-form catalog-create" onSubmit={createSkill}><Field label="اسم المهارة"><TextInput name="name" required maxLength={80} /></Field><Field label="التخصص"><SelectInput name="categoryId" required defaultValue=""><option value="">اختر التخصص</option>{categories.data.filter((item) => item.isActive !== false).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectInput></Field><Button type="submit" variant="secondary" busy={skillCreate.isPending}><Plus size={15} /> إضافة</Button></form><div className="catalog-list">{skills.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{categories.data.find((category) => category.id === item.categoryId)?.name ?? 'تصنيف غير متاح'}</small></div><SelectInput aria-label={`تخصص المهارة ${item.name}`} value={item.categoryId} disabled={skillUpdate.isPending} onChange={(event) => skillUpdate.mutate({ id: item.id, name: item.name, categoryId: event.target.value, isActive: item.isActive !== false })}>{categories.data.map((category) => <option key={category.id} value={category.id} disabled={category.isActive === false}>{category.name}{category.isActive === false ? ' (موقوف)' : ''}</option>)}</SelectInput><Button variant={item.isActive === false ? 'secondary' : 'quiet'} disabled={skillUpdate.isPending} onClick={() => skillUpdate.mutate({ id: item.id, name: item.name, categoryId: item.categoryId, isActive: item.isActive === false })}>{item.isActive === false ? 'تفعيل' : 'إيقاف'}</Button></div>)}</div></section>
       <section className="form-section"><h2>الجامعات</h2><form className="compact-form catalog-create" onSubmit={createUniversity}><Field label="اسم الجامعة"><TextInput name="name" required maxLength={160} /></Field><Field label="الموقع"><TextInput name="location" required maxLength={120} /></Field><Field label="الرابط"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="cairo-university" /></Field><Button type="submit" variant="secondary" busy={universityCreate.isPending}><Plus size={15} /> تسجيل الجامعة</Button></form><div className="catalog-list">{universities.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{item.location} · {item.isActive ? 'نشطة' : 'موقوفة'}</small></div><Button variant="quiet" onClick={() => universityUpdate.mutate({ id: item.id, data: { name: item.name, location: item.location, slug: item.slug, isActive: !item.isActive } })}>{item.isActive ? 'إيقاف' : 'تفعيل'}</Button></div>)}</div></section>
-      <section className="form-section"><h2>إنشاء حساب ممثل جامعة</h2><p>هذا الحساب يُنشأ من الإدارة فقط، ويرتبط بجامعة محددة.</p><form className="stack-form" onSubmit={createRepresentative}><div className="two-col-form"><Field label="الاسم الأول"><TextInput name="firstName" required maxLength={80} /></Field><Field label="اسم العائلة"><TextInput name="lastName" required maxLength={80} /></Field><Field label="البريد الإلكتروني"><TextInput name="email" type="email" dir="ltr" required /></Field><Field label="كلمة مرور مؤقتة"><TextInput name="password" type="password" dir="ltr" required minLength={10} autoComplete="new-password" /></Field></div><Field label="الجامعة"><select className="form-select" name="universityId" required defaultValue=""><option value="">اختر الجامعة</option>{universities.data.filter((item) => item.isActive).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field><Button busy={representative.isPending}>إنشاء حساب ممثل الجامعة</Button></form></section>
     </div>
+  </main>
+}
+
+export function AdminUniversityRepresentatives() {
+  const universities = useQuery({ queryKey: ['admin-universities'], queryFn: adminApi.universities })
+  const [error, setError] = useState<unknown>(null)
+  const [message, setMessage] = useState('')
+  const representative = useMutation({
+    mutationFn: adminApi.createUniversityRepresentative,
+    onSuccess: () => {
+      setError(null)
+      setMessage('تم إنشاء حساب ممثل الجامعة. أرسل بيانات الدخول عبر قناة آمنة.')
+    },
+    onError: (reason) => {
+      setMessage('')
+      setError(reason)
+    },
+  })
+
+  function createRepresentative(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError(null)
+    setMessage('')
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const payload = {
+      email: String(form.get('email') ?? '').trim(),
+      password: String(form.get('password') ?? ''),
+      firstName: String(form.get('firstName') ?? '').trim(),
+      lastName: String(form.get('lastName') ?? '').trim(),
+      universityId: String(form.get('universityId') ?? ''),
+    }
+    representative.mutate(payload, { onSuccess: () => formElement.reset() })
+  }
+
+  if (universities.isPending) return <main className="content-wrap"><Loading /></main>
+  if (universities.isError) return <main className="content-wrap"><ErrorState error={universities.error} onRetry={() => void universities.refetch()} /></main>
+
+  const activeUniversities = universities.data.filter((university) => university.isActive)
+
+  return <main className="content-wrap">
+    <PageTitle title="ممثلو الجامعات" description="أنشئ حسابًا إداريًا لممثل جامعة واربطه بجامعة نشطة." action={<Link className="button button-secondary" to="/admin/catalog">التصنيفات والجامعات</Link>} />
+    {message && <Notice>{message}</Notice>}
+    <InlineError error={error} />
+    <section className="form-section admin-representative-form">
+      <h2>إنشاء حساب ممثل جامعة</h2>
+      <p>هذا الحساب تنشئه الإدارة فقط. بعد الإنشاء، أرسل بيانات الدخول للممثل عبر قناة آمنة.</p>
+      {activeUniversities.length === 0 && <Notice>سجّل جامعة نشطة أولًا من صفحة التصنيفات والجامعات.</Notice>}
+      <form className="stack-form" onSubmit={createRepresentative}>
+        <div className="two-col-form">
+          <Field label="الاسم الأول"><TextInput name="firstName" required maxLength={80} /></Field>
+          <Field label="اسم العائلة"><TextInput name="lastName" required maxLength={80} /></Field>
+          <Field label="البريد الإلكتروني"><TextInput name="email" type="email" dir="ltr" required /></Field>
+          <Field label="كلمة مرور مؤقتة"><TextInput name="password" type="password" dir="ltr" required minLength={10} autoComplete="new-password" /></Field>
+        </div>
+        <Field label="الجامعة">
+          <SelectInput name="universityId" required defaultValue="" disabled={activeUniversities.length === 0}>
+            <option value="">اختر الجامعة</option>
+            {activeUniversities.map((university) => <option key={university.id} value={university.id}>{university.name}</option>)}
+          </SelectInput>
+        </Field>
+        <Button busy={representative.isPending} disabled={activeUniversities.length === 0}>إنشاء حساب ممثل الجامعة</Button>
+      </form>
+    </section>
   </main>
 }

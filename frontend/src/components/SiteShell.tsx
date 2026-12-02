@@ -9,7 +9,7 @@ import type { UserRole } from '@/api/contracts'
 const navigation: Record<UserRole, { label: string; to: string }[]> = {
   JobSeeker: [{ label: 'ملفي المهني', to: '/seeker/profile' }, { label: 'توصياتي', to: '/seeker/recommendations' }, { label: 'محفوظاتي', to: '/seeker/saved-jobs' }, { label: 'دعوات الشركات', to: '/seeker/referrals' }, { label: 'طلباتي', to: '/seeker/applications' }, { label: 'سيرتي الذاتية', to: '/seeker/resumes' }],
   Recruiter: [{ label: 'الشركة', to: '/recruiter' }, { label: 'الفرص', to: '/recruiter/jobs' }, { label: 'ترشيحات الجامعات', to: '/recruiter/referrals' }],
-  Admin: [{ label: 'نظرة عامة', to: '/admin' }, { label: 'الشركات', to: '/admin/companies' }, { label: 'الفرص', to: '/admin/jobs' }, { label: 'المستخدمون', to: '/admin/users' }, { label: 'التصنيفات', to: '/admin/catalog' }],
+  Admin: [{ label: 'نظرة عامة', to: '/admin' }, { label: 'الشركات', to: '/admin/companies' }, { label: 'الفرص', to: '/admin/jobs' }, { label: 'المستخدمون', to: '/admin/users' }, { label: 'التصنيفات', to: '/admin/catalog' }, { label: 'ممثل الجامعة', to: '/admin/university-representatives' }],
   UniversityRepresentative: [{ label: 'مساحة الجامعة', to: '/university' }],
 }
 
