@@ -143,7 +143,7 @@ public sealed class IdentityGateway(
     }
 
     private async Task<UserDto> MapAsync(ApplicationUser user) => new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName,
-        (await users.GetRolesAsync(user)).ToArray(), user.IsSuspended);
+        (await users.GetRolesAsync(user)).ToArray(), user.IsSuspended, user.PhoneNumber);
 
     private static AccountDetailsDto MapAccount(ApplicationUser user) =>
         new(user.Id, user.Email ?? string.Empty, user.FirstName, user.LastName, user.PhoneNumber);

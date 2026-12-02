@@ -200,13 +200,23 @@ public sealed class RecruiterService(IApplicationDbContext db, IIdentityGateway 
     public async Task<(byte[] Content, string FileName)> ApplicantResumePdfAsync(Guid recruiterUserId, Guid applicationId, string language, CancellationToken ct)
     {
         var company = await CompanyAsync(recruiterUserId, ct);
-        var application = await db.JobApplications.Include(x => x.Job).Include(x => x.Resume)
+        var application = await db.JobApplications.Include(x => x.Job).Include(x => x.Resume).Include(x => x.JobSeekerProfile)
             .SingleOrDefaultAsync(x => x.Id == applicationId && x.Job!.CompanyId == company.Id, ct) ?? throw AppException.NotFound();
         if (application.Resume is null || application.Resume.ProfileId != application.ProfileId)
             throw AppException.NotFound("لم يرفق المتقدم سيرة ذاتية بهذا الطلب.");
         var content = JsonSerializer.Deserialize<ResumeContent>(application.Resume.ContentJson, JsonOptions)
             ?? throw AppException.BadRequest("invalid_resume", "محتوى السيرة غير صالح.");
-        var model = new ResumePdfModel(content.Name, content.Email, content.Phone, content.Summary, content.Education, content.Experience, content.Skills);
+        var user = application.JobSeekerProfile is null ? null : await identity.GetByIdAsync(application.JobSeekerProfile.UserId, ct);
+        var phone = !string.IsNullOrWhiteSpace(content.Phone) ? content.Phone : user?.PhoneNumber;
+        var headline = !string.IsNullOrWhiteSpace(content.TargetRole) ? content.TargetRole : application.JobSeekerProfile?.Headline;
+        var location = !string.IsNullOrWhiteSpace(content.Location) ? content.Location : application.JobSeekerProfile?.Location;
+        var model = new ResumePdfModel(
+            content.Name, content.Email, phone, content.Summary,
+            content.Education, content.Experience, content.Skills,
+            headline, location, content.LinkedInUrl, content.PortfolioUrl,
+            content.FieldOfInterest, content.ExperienceLevel, content.KeyStrengths,
+            content.TechnicalSkills, content.SoftSkills, content.ToolsAndTechnologies,
+            content.Projects, content.Certifications, content.Languages);
         return (pdfGenerator.Generate(model, language == "en" ? "en" : "ar"), $"resume-{application.ProfileId:N}.pdf");
     }
 

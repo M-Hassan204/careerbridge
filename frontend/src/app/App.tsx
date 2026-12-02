@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import { SiteShell } from '@/components/SiteShell'
 import { Loading, PageError, PageNotFound } from '@/components/ui'
 import type { UserRole } from '@/api/contracts'
+import { useLanguage } from '@/i18n/useLanguage'
 import { homeFor } from './routes'
 
 const HomePage = lazy(() => import('@/features/jobs/PublicJobs').then((module) => ({ default: module.HomePage })))
@@ -49,6 +50,7 @@ function SessionGate() {
 
 export function App() {
   const { user, isLoading } = useAuth()
+  const { t } = useLanguage()
   if (isLoading) return <SiteShell><Loading /></SiteShell>
   return (
     <SiteShell>
@@ -90,7 +92,7 @@ export function App() {
           <Route element={<Protected roles={['UniversityRepresentative']} />}>
             <Route path="/university" element={<UniversityDashboard />} />
           </Route>
-          <Route path="/403" element={<PageError title="ليس لديك صلاحية لفتح هذه الصفحة" detail="تواصل مع مسؤول المنصة إذا كنت تعتقد أن هذا خطأ." />} />
+          <Route path="/403" element={<PageError title={t('forbiddenTitle')} detail={t('forbiddenDetail')} />} />
           <Route path="*" element={<PageNotFound />} />
         </Route>
       </Routes></Suspense>
