@@ -11,11 +11,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Infrastructure
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Api", "CareerBridge.Api\CareerBridge.Api.csproj", "{2DFB00CB-5D00-46C6-B079-13095BFE5336}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Domain.Tests", "..\..\tests\backend\CareerBridge.Domain.Tests\CareerBridge.Domain.Tests.csproj", "{BD69E1C3-8698-4975-8991-9415D4BC5F23}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Domain.Tests", "..\tests\backend\CareerBridge.Domain.Tests\CareerBridge.Domain.Tests.csproj", "{BD69E1C3-8698-4975-8991-9415D4BC5F23}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Application.Tests", "..\..\tests\backend\CareerBridge.Application.Tests\CareerBridge.Application.Tests.csproj", "{442C07C6-330F-498F-9A42-AA5AE6062AE4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Application.Tests", "..\tests\backend\CareerBridge.Application.Tests\CareerBridge.Application.Tests.csproj", "{442C07C6-330F-498F-9A42-AA5AE6062AE4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Api.IntegrationTests", "..\..\tests\backend\CareerBridge.Api.IntegrationTests\CareerBridge.Api.IntegrationTests.csproj", "{B3589967-21FC-41C1-AEDE-BFB93362054B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CareerBridge.Api.IntegrationTests", "..\tests\backend\CareerBridge.Api.IntegrationTests\CareerBridge.Api.IntegrationTests.csproj", "{B3589967-21FC-41C1-AEDE-BFB93362054B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
