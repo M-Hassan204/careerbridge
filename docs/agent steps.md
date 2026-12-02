@@ -306,14 +306,14 @@ Add tests and scripts, then execute what the environment supports:
 Suggested checks (adjust names only to match the actual solution layout):
 
 ```powershell
-dotnet restore src/backend/CareerBridge.sln
-dotnet build src/backend/CareerBridge.sln -c Release --no-restore
-dotnet test src/backend/CareerBridge.sln -c Release --no-build
-npm ci --prefix src/frontend
-npm run lint --prefix src/frontend
-npm run typecheck --prefix src/frontend
-npm run test --prefix src/frontend -- --run
-npm run build --prefix src/frontend
+dotnet restore backend/CareerBridge.sln
+dotnet build backend/CareerBridge.sln -c Release --no-restore
+dotnet test backend/CareerBridge.sln -c Release --no-build
+npm ci --prefix frontend
+npm run lint --prefix frontend
+npm run typecheck --prefix frontend
+npm run test --prefix frontend -- --run
+npm run build --prefix frontend
 ```
 
 Do not skip verification silently. If Docker, SQL Server, or a browser is unavailable, run all independent checks, state exactly which integration/e2e checks could not run and why, and provide reproducible commands for them.

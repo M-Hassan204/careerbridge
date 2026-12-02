@@ -25,7 +25,7 @@
 
 - المتطلبات: .NET 10، وNode.js 22.12 أو أحدث، وSQL Server 2022 أو Azure SQL (أو Docker لتشغيل SQL محليًا).
 - API محليًا: `http://localhost:5018`، والواجهة عبر Vite: `http://localhost:5173`.
-- migration: `dotnet tool restore` ثم `dotnet tool run dotnet-ef database update --project src/backend/CareerBridge.Infrastructure --startup-project src/backend/CareerBridge.Api`.
+- migration: `dotnet tool restore` ثم `dotnet tool run dotnet-ef database update --project backend/CareerBridge.Infrastructure --startup-project backend/CareerBridge.Api`.
 - الفحوصات: أوامر البناء والاختبارات الخلفية والواجهة في قسم **Checks** بالـREADME الرئيسي. اختبارات التكامل تحتاج صلاحية إنشاء وحذف قواعد بيانات `CareerBridge_Test_*` على خادم الاختبار؛ وتفاصيلها وإعدادها في القسم نفسه.
 - حدود الـMVP: يشمل المفضلة وصندوق الإشعارات داخل التطبيق؛ ولا يشمل البريد أو الإشعارات الفورية الخارجية أو المحادثات أو توصيات الذكاء الاصطناعي. تداخل المهارات معلومة تفسيرية حتمية لا ترتيب تلقائي. راجع **Decisions and limits** بالـREADME الرئيسي.
 
