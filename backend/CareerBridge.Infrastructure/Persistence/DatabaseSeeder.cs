@@ -56,7 +56,8 @@ public sealed class DatabaseSeeder(
             ("التسويق / Marketing", "marketing"),
             ("الهندسة / Engineering", "engineering"),
             ("البيانات والبحث / Data & Research", "data-research"),
-            ("الموارد البشرية / Human Resources", "human-resources")
+            ("الموارد البشرية / Human Resources", "human-resources"),
+            ("المهارات العامة / General Skills", "general-skills")
         ];
         var categoryMap = new Dictionary<string, Category>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, slug) in categories)
@@ -107,7 +108,17 @@ public sealed class DatabaseSeeder(
             // الموارد البشرية / Human Resources
             ("التوظيف واستقطاب المواهب / Talent Acquisition", "human-resources"),
             ("إدارة الأداء / Performance Management", "human-resources"),
-            ("شؤون العاملين / HR Operations", "human-resources")
+            ("شؤون العاملين / HR Operations", "human-resources"),
+
+            // مهارات عامة / General Skills (available for every job and internship)
+            ("التواصل / Communication", "general-skills"),
+            ("العمل الجماعي / Teamwork", "general-skills"),
+            ("حل المشكلات / Problem Solving", "general-skills"),
+            ("إدارة الوقت / Time Management", "general-skills"),
+            ("التفكير النقدي / Critical Thinking", "general-skills"),
+            ("المرونة والتكيف / Adaptability", "general-skills"),
+            ("الاهتمام بالتفاصيل / Attention to Detail", "general-skills"),
+            ("أخلاقيات العمل / Work Ethic", "general-skills")
         ];
         foreach (var (skillName, categorySlug) in skills)
         {

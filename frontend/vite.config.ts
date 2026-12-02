@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
@@ -17,11 +17,5 @@ export default defineConfig({
       '/api': 'http://localhost:5018',
       '/health': 'http://localhost:5018',
     },
-  },
-  test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-    clearMocks: true,
-    restoreMocks: true,
   },
 })

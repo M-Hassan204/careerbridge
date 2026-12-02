@@ -50,7 +50,7 @@ public sealed record ApplicantProfileDto(Guid ApplicationId, Guid ProfileId, str
     IReadOnlyList<ProjectDto> Projects);
 public sealed record UserSkillRequest(Guid SkillId, ProficiencyLevel Proficiency, decimal YearsOfExperience);
 public sealed record UserSkillDto(Guid SkillId, string Name, ProficiencyLevel Proficiency, decimal YearsOfExperience);
-public sealed record SkillDto(Guid Id, string Name, Guid CategoryId, bool IsActive = true);
+public sealed record SkillDto(Guid Id, string Name, Guid CategoryId, bool IsActive = true, string CategorySlug = "");
 public sealed record CategoryDto(Guid Id, string Name, string Slug, bool IsActive = true);
 
 public sealed record ResumeEducation(string Institution, string Degree, string FieldOfStudy, string Period);

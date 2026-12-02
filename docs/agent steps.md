@@ -63,13 +63,6 @@ src/
     package.json
     vite.config.ts
     src/
-tests/
-  backend/
-    CareerBridge.Domain.Tests/
-    CareerBridge.Application.Tests/
-    CareerBridge.Api.IntegrationTests/
-  frontend/
-    ...
 docs/
 ```
 

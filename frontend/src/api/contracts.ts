@@ -54,7 +54,7 @@ export interface JobDetails extends Omit<JobSummary, 'companyName' | 'status' | 
 }
 
 export interface Category { id: string; name: string; slug: string; isActive?: boolean }
-export interface Skill { id: string; name: string; categoryId: string; isActive?: boolean }
+export interface Skill { id: string; name: string; categoryId: string; isActive?: boolean; categorySlug?: string }
 export interface University { id: string; name: string; location: string; slug: string; isActive: boolean }
 export interface JobSearch {
   search?: string

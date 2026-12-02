@@ -46,18 +46,18 @@ public sealed class JobsService(IApplicationDbContext db)
     }
 
     public async Task<IReadOnlyList<CategoryDto>> CategoriesAsync(CancellationToken ct) => await db.Categories.AsNoTracking()
-        .Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new CategoryDto(x.Id, x.Name, x.Slug, x.IsActive)).ToListAsync(ct);
+        .Where(x => x.IsActive && x.Slug != "general-skills").OrderBy(x => x.Name).Select(x => new CategoryDto(x.Id, x.Name, x.Slug, x.IsActive)).ToListAsync(ct);
 
     public async Task<IReadOnlyList<SkillDto>> SkillsAsync(Guid? categoryId, CancellationToken ct)
     {
         var query = db.Skills.AsNoTracking().Where(x => x.IsActive);
 
         if (categoryId is not null)
-            query = query.Where(x => x.CategoryId == categoryId);
+            query = query.Where(x => x.CategoryId == categoryId || x.Category!.Slug == "general-skills");
 
         return await query
             .OrderBy(x => x.Name)
-            .Select(x => new SkillDto(x.Id, x.Name, x.CategoryId, x.IsActive))
+            .Select(x => new SkillDto(x.Id, x.Name, x.CategoryId, x.IsActive, x.Category!.Slug))
             .ToListAsync(ct);
     }
     public async Task<IReadOnlyList<RecommendationDto>> SkillRecommendationsAsync(Guid userId, CancellationToken ct)
