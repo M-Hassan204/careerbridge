@@ -16,7 +16,7 @@ export function AdminDashboard() {
   const { data, isPending, isError, error, refetch } = useQuery({ queryKey: overviewKey, queryFn: adminApi.overview })
   return <main className="content-wrap"><PageTitle title="إدارة المنصة" description="راجع الشركات والفرص قبل نشرها، وأدر حسابات المنصة وتصنيفاتها." />
     {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : <>
-      <section className="admin-overview"><div><Building2 /><span>شركات بانتظار المراجعة</span><strong>{data.pendingCompanies}</strong><Link to="/admin/companies">مراجعة الشركات <ArrowLeft size={14} /></Link></div><div><BriefcaseBusiness /><span>فرص بانتظار المراجعة</span><strong>{data.pendingJobs}</strong><Link to="/admin/jobs">مراجعة الفرص <ArrowLeft size={14} /></Link></div><div><GraduationCap /><span>فرص منشورة</span><strong>{data.publishedJobs}</strong><Link to="/admin/jobs">قائمة المراجعة <ArrowLeft size={14} /></Link></div><div><Users /><span>جامعات نشطة</span><strong>{data.activeUniversities}</strong><Link to="/admin/catalog">إدارة التصنيفات والجامعات <ArrowLeft size={14} /></Link></div></section>
+      <section className="admin-overview"><div><Building2 /><span>شركات بانتظار المراجعة</span><strong>{data.pendingCompanies}</strong><Link to="/admin/companies">مراجعة الشركات <ArrowLeft size={14} /></Link></div><div><BriefcaseBusiness /><span>فرص بانتظار المراجعة</span><strong>{data.pendingJobs}</strong><Link to="/admin/jobs">مراجعة الفرص <ArrowLeft size={14} /></Link></div><div><GraduationCap /><span>فرص منشورة</span><strong>{data.publishedJobs}</strong><Link to="/admin/jobs">قائمة المراجعة <ArrowLeft size={14} /></Link></div><div><Users /><span>جامعات نشطة</span><strong>{data.activeUniversities}</strong><Link to="/admin/universities">إدارة الجامعات <ArrowLeft size={14} /></Link></div></section>
       <section className="admin-next"><h2>قوائم العمل</h2><p>ابدأ بالطلبات التي تنتظر قرار الإدارة. لن تظهر أي فرصة للعامة قبل اعتماد الشركة والفرصة.</p><div><Link to="/admin/companies" className="button button-secondary">الشركات المعلقة</Link><Link to="/admin/jobs" className="button button-secondary">الفرص المعلقة</Link><Link to="/admin/users" className="button button-secondary">إدارة المستخدمين</Link></div></section>
     </>}
   </main>
@@ -72,34 +72,32 @@ export function AdminCatalog() {
   const client = useQueryClient()
   const categories = useQuery({ queryKey: ['admin-categories'], queryFn: adminApi.categories })
   const skills = useQuery({ queryKey: ['admin-skills'], queryFn: adminApi.skills })
-  const universities = useQuery({ queryKey: ['admin-universities'], queryFn: adminApi.universities })
   const [error, setError] = useState<unknown>(null)
   const [message, setMessage] = useState('')
   const categoryCreate = useMutation({ mutationFn: ({ name, slug }: { name: string; slug: string }) => adminApi.createCategory(name, slug), onSuccess: async () => { setMessage('تم إنشاء التصنيف.'); await client.invalidateQueries({ queryKey: ['admin-categories'] }) }, onError: setError })
   const categoryUpdate = useMutation({ mutationFn: ({ id, name, slug, isActive }: { id: string; name: string; slug: string; isActive: boolean }) => adminApi.updateCategory(id, name, slug, isActive), onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin-categories'] }); await client.invalidateQueries({ queryKey: ['job-categories'] }) }, onError: setError })
   const skillCreate = useMutation({ mutationFn: ({ name, categoryId }: { name: string; categoryId: string }) => adminApi.createSkill(name, categoryId), onSuccess: async () => { setMessage('تمت إضافة المهارة.'); await client.invalidateQueries({ queryKey: ['admin-skills'] }); await client.invalidateQueries({ queryKey: ['public-skills'] }) }, onError: setError })
   const skillUpdate = useMutation({ mutationFn: ({ id, name, categoryId, isActive }: { id: string; name: string; categoryId: string; isActive: boolean }) => adminApi.updateSkill(id, name, categoryId, isActive), onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin-skills'] }); await client.invalidateQueries({ queryKey: ['public-skills'] }) }, onError: setError })
-  const universityCreate = useMutation({ mutationFn: adminApi.createUniversity, onSuccess: async () => { setMessage('تم تسجيل الجامعة.'); await client.invalidateQueries({ queryKey: ['admin-universities'] }) }, onError: setError })
-  const universityUpdate = useMutation({ mutationFn: ({ id, data }: { id: string; data: UniversityRequest }) => adminApi.updateUniversity(id, data), onSuccess: async () => { await client.invalidateQueries({ queryKey: ['admin-universities'] }); await client.invalidateQueries({ queryKey: ['public-universities'] }) }, onError: setError })
 
   function createCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const name = String(form.get('name') ?? '').trim(); const slug = String(form.get('slug') ?? '').trim(); if (name && slug) categoryCreate.mutate({ name, slug }) }
   function createSkill(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const name = String(form.get('name') ?? '').trim(); const categoryId = String(form.get('categoryId') ?? ''); if (name && categoryId) skillCreate.mutate({ name, categoryId }) }
-  function createUniversity(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = new FormData(event.currentTarget); const item = { name: String(form.get('name') ?? '').trim(), location: String(form.get('location') ?? '').trim(), slug: String(form.get('slug') ?? '').trim(), isActive: true }; universityCreate.mutate(item) }
-  const loading = categories.isPending || skills.isPending || universities.isPending
+  const loading = categories.isPending || skills.isPending
   if (loading) return <main className="content-wrap"><Loading /></main>
-  if (categories.isError || skills.isError || universities.isError) return <main className="content-wrap"><ErrorState error={categories.error ?? skills.error ?? universities.error} onRetry={() => { void categories.refetch(); void skills.refetch(); void universities.refetch() }} /></main>
-  return <main className="content-wrap"><PageTitle title="التصنيفات والجامعات" description="أدر التخصصات والمهارات والجامعات." />{message && <Notice>{message}</Notice>}<InlineError error={error} />
+  if (categories.isError || skills.isError) return <main className="content-wrap"><ErrorState error={categories.error ?? skills.error} onRetry={() => { void categories.refetch(); void skills.refetch() }} /></main>
+  return <main className="content-wrap"><PageTitle title="التصنيفات" description="أدر تصنيفات الوظائف ومهاراتها." />{message && <Notice>{message}</Notice>}<InlineError error={error} />
     <div className="catalog-grid"><section className="form-section"><h2>التخصصات</h2><form className="compact-form catalog-create" onSubmit={createCategory}><Field label="اسم التصنيف"><TextInput name="name" required maxLength={100} /></Field><Field label="الرابط (بالإنجليزية)"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="computer-science" /></Field><Button type="submit" variant="secondary" busy={categoryCreate.isPending}><Plus size={15} /> إضافة</Button></form><div className="catalog-list">{categories.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small dir="ltr">{item.slug}</small></div><Button variant={item.isActive === false ? 'secondary' : 'quiet'} onClick={() => categoryUpdate.mutate({ id: item.id, name: item.name, slug: item.slug, isActive: item.isActive === false })}>{item.isActive === false ? 'تفعيل' : 'إيقاف'}</Button></div>)}</div></section>
       <section className="form-section"><h2>المهارات</h2><form className="compact-form catalog-create" onSubmit={createSkill}><Field label="اسم المهارة"><TextInput name="name" required maxLength={80} /></Field><Field label="التخصص"><SelectInput name="categoryId" required defaultValue=""><option value="">اختر التخصص</option>{categories.data.filter((item) => item.isActive !== false).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</SelectInput></Field><Button type="submit" variant="secondary" busy={skillCreate.isPending}><Plus size={15} /> إضافة</Button></form><div className="catalog-list">{skills.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{categories.data.find((category) => category.id === item.categoryId)?.name ?? 'تصنيف غير متاح'}</small></div><SelectInput aria-label={`تخصص المهارة ${item.name}`} value={item.categoryId} disabled={skillUpdate.isPending} onChange={(event) => skillUpdate.mutate({ id: item.id, name: item.name, categoryId: event.target.value, isActive: item.isActive !== false })}>{categories.data.map((category) => <option key={category.id} value={category.id} disabled={category.isActive === false}>{category.name}{category.isActive === false ? ' (موقوف)' : ''}</option>)}</SelectInput><Button variant={item.isActive === false ? 'secondary' : 'quiet'} disabled={skillUpdate.isPending} onClick={() => skillUpdate.mutate({ id: item.id, name: item.name, categoryId: item.categoryId, isActive: item.isActive === false })}>{item.isActive === false ? 'تفعيل' : 'إيقاف'}</Button></div>)}</div></section>
-      <section className="form-section"><h2>الجامعات</h2><form className="compact-form catalog-create" onSubmit={createUniversity}><Field label="اسم الجامعة"><TextInput name="name" required maxLength={160} /></Field><Field label="الموقع"><TextInput name="location" required maxLength={120} /></Field><Field label="الرابط"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="cairo-university" /></Field><Button type="submit" variant="secondary" busy={universityCreate.isPending}><Plus size={15} /> تسجيل الجامعة</Button></form><div className="catalog-list">{universities.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{item.location} · {item.isActive ? 'نشطة' : 'موقوفة'}</small></div><Button variant="quiet" onClick={() => universityUpdate.mutate({ id: item.id, data: { name: item.name, location: item.location, slug: item.slug, isActive: !item.isActive } })}>{item.isActive ? 'إيقاف' : 'تفعيل'}</Button></div>)}</div></section>
     </div>
   </main>
 }
 
-export function AdminUniversityRepresentatives() {
+export function AdminUniversities() {
+  const client = useQueryClient()
   const universities = useQuery({ queryKey: ['admin-universities'], queryFn: adminApi.universities })
   const [error, setError] = useState<unknown>(null)
   const [message, setMessage] = useState('')
+  const universityCreate = useMutation({ mutationFn: adminApi.createUniversity, onSuccess: async () => { setError(null); setMessage('تم تسجيل الجامعة.'); await client.invalidateQueries({ queryKey: ['admin-universities'] }); await client.invalidateQueries({ queryKey: ['public-universities'] }) }, onError: (reason) => { setMessage(''); setError(reason) } })
+  const universityUpdate = useMutation({ mutationFn: ({ id, data }: { id: string; data: UniversityRequest }) => adminApi.updateUniversity(id, data), onSuccess: async () => { setError(null); await client.invalidateQueries({ queryKey: ['admin-universities'] }); await client.invalidateQueries({ queryKey: ['public-universities'] }) }, onError: setError })
   const representative = useMutation({
     mutationFn: adminApi.createUniversityRepresentative,
     onSuccess: () => {
@@ -128,19 +126,33 @@ export function AdminUniversityRepresentatives() {
     representative.mutate(payload, { onSuccess: () => formElement.reset() })
   }
 
+  function createUniversity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError(null)
+    setMessage('')
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    universityCreate.mutate({ name: String(form.get('name') ?? '').trim(), location: String(form.get('location') ?? '').trim(), slug: String(form.get('slug') ?? '').trim(), isActive: true }, { onSuccess: () => formElement.reset() })
+  }
+
   if (universities.isPending) return <main className="content-wrap"><Loading /></main>
   if (universities.isError) return <main className="content-wrap"><ErrorState error={universities.error} onRetry={() => void universities.refetch()} /></main>
 
   const activeUniversities = universities.data.filter((university) => university.isActive)
 
   return <main className="content-wrap">
-    <PageTitle title="ممثلو الجامعات" description="أنشئ حسابًا إداريًا لممثل جامعة واربطه بجامعة نشطة." action={<Link className="button button-secondary" to="/admin/catalog">التصنيفات والجامعات</Link>} />
+    <PageTitle title="إدارة الجامعات" description="سجّل الجامعات وأدر حالتها وأنشئ حسابات ممثليها." action={<Link className="button button-secondary" to="/admin/catalog">إدارة التصنيفات</Link>} />
     {message && <Notice>{message}</Notice>}
     <InlineError error={error} />
     <section className="form-section admin-representative-form">
+      <h2>الجامعات</h2>
+      <form className="compact-form catalog-create" onSubmit={createUniversity}><Field label="اسم الجامعة"><TextInput name="name" required maxLength={160} /></Field><Field label="الموقع"><TextInput name="location" required maxLength={120} /></Field><Field label="الرابط"><TextInput name="slug" dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="cairo-university" /></Field><Button type="submit" variant="secondary" busy={universityCreate.isPending}><Plus size={15} /> تسجيل الجامعة</Button></form>
+      <div className="catalog-list">{universities.data.map((item) => <div className="catalog-row" key={item.id}><div><strong>{item.name}</strong><small>{item.location} · {item.isActive ? 'نشطة' : 'موقوفة'}</small></div><Button variant="quiet" disabled={universityUpdate.isPending} onClick={() => universityUpdate.mutate({ id: item.id, data: { name: item.name, location: item.location, slug: item.slug, isActive: !item.isActive } })}>{item.isActive ? 'إيقاف' : 'تفعيل'}</Button></div>)}</div>
+    </section>
+    <section className="form-section admin-representative-form">
       <h2>إنشاء حساب ممثل جامعة</h2>
       <p>هذا الحساب تنشئه الإدارة فقط. بعد الإنشاء، أرسل بيانات الدخول للممثل عبر قناة آمنة.</p>
-      {activeUniversities.length === 0 && <Notice>سجّل جامعة نشطة أولًا من صفحة التصنيفات والجامعات.</Notice>}
+      {activeUniversities.length === 0 && <Notice>سجّل جامعة نشطة أولًا من قسم الجامعات في هذه الصفحة.</Notice>}
       <form className="stack-form" onSubmit={createRepresentative}>
         <div className="two-col-form">
           <Field label="الاسم الأول"><TextInput name="firstName" required maxLength={80} /></Field>

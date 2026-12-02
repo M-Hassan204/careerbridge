@@ -29,7 +29,7 @@ const AdminCompanies = lazy(() => import('@/features/admin/AdminPages').then((mo
 const AdminJobs = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminJobs })))
 const AdminUsers = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminUsers })))
 const AdminCatalog = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminCatalog })))
-const AdminUniversityRepresentatives = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminUniversityRepresentatives })))
+const AdminUniversities = lazy(() => import('@/features/admin/AdminPages').then((module) => ({ default: module.AdminUniversities })))
 const UniversityDashboard = lazy(() => import('@/features/university/UniversityPage').then((module) => ({ default: module.UniversityDashboard })))
 
 function Protected({ roles }: { roles: UserRole[] }) {
@@ -83,7 +83,7 @@ export function App() {
             <Route path="/admin/jobs" element={<AdminJobs />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/catalog" element={<AdminCatalog />} />
-            <Route path="/admin/university-representatives" element={<AdminUniversityRepresentatives />} />
+            <Route path="/admin/universities" element={<AdminUniversities />} />
           </Route>
           <Route element={<Protected roles={['UniversityRepresentative']} />}>
             <Route path="/university" element={<UniversityDashboard />} />
