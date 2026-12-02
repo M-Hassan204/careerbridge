@@ -1,52 +1,56 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowUpLeft, BriefcaseBusiness, Building2, CalendarDays, MapPin, Search } from 'lucide-react'
+import { ArrowUpLeft, ArrowUpRight, BriefcaseBusiness, Building2, CalendarDays, MapPin, Search } from 'lucide-react'
 import { jobsApi } from '@/api/jobs'
 import { seekerApi } from '@/api/seeker'
 import type { JobSearch, JobSummary } from '@/api/contracts'
 import { useAuth } from '@/features/auth/useAuth'
 import { homeFor } from '@/app/routes'
-import { EmptyState, ErrorState, Field, Loading, PageTitle, SelectInput, TextArea, TextInput, Button, InlineError, Notice } from '@/components/ui'
+import { Button, DirectionalArrow, EmptyState, ErrorState, Field, InlineError, Loading, Notice, PageTitle, SelectInput, TextArea, TextInput } from '@/components/ui'
 import { formatDate, formatMoney } from '@/lib/format'
 import { SaveJobButton } from '@/components/SaveJobButton'
+import { useLanguage } from '@/i18n/useLanguage'
 
 const queryKey = ['public-jobs'] as const
 
 export function HomePage() {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const viewerKey = user?.roles.includes('JobSeeker') ? user.id : 'public'
   const { data, isPending, isError, error, refetch } = useQuery({ queryKey: [...queryKey, viewerKey, { pageSize: 4 }], queryFn: () => jobsApi.search({ page: 1, pageSize: 4 }) })
   return <>
     <main className="content-wrap home-wrap">
       <section className="home-hero">
-        <div className="hero-copy"><h1>فرصتك المهنية تبدأ بخطوة واضحة</h1><p>اكتشف وظائف وتدريبات منشورة، وابنِ ملفك، وتابع كل طلب من مكان واحد.</p><Link className="button button-primary" to="/jobs">استكشف الفرص <ArrowLeft size={17} /></Link></div>
-        <div className="hero-note"><BriefcaseBusiness size={22} /><span>فرص منشورة بعد مراجعة المنصة</span></div>
+        <div className="hero-copy"><h1>{t('heroTitle')}</h1><p>{t('heroSubtitle')}</p><Link className="button button-primary" to="/jobs">{t('exploreJobs')} <DirectionalArrow size={17} /></Link></div>
+        <div className="hero-note"><BriefcaseBusiness size={22} /><span>{t('heroNote')}</span></div>
         <div className="hero-line" aria-hidden="true"><span /><i /><span /><i /><span /></div>
       </section>
       <section className="journey-section" id="how-it-works">
-        <div className="section-heading"><div><h2>مسار مهني واضح</h2><p>كل خطوة تبني على التي قبلها، وحالة طلبك تظهر كما حدّثتها جهة العمل.</p></div></div>
+        <div className="section-heading"><div><h2>{t('journeyTitle')}</h2><p>{t('journeySubtitle')}</p></div></div>
         <JourneyPath />
       </section>
-      <section className="home-opportunities"><div className="section-heading"><div><h2>فرص منشورة</h2><p>تصفّح الفرص المتاحة الآن من جهات عمل معتمدة.</p></div><Link to="/jobs" className="text-link">كل الفرص <ArrowLeft size={16} /></Link></div>
-        {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <JobList jobs={data.items} /> : <EmptyState title="لا توجد فرص منشورة حتى الآن" body="ارجع قريبًا للاطلاع على الفرص الجديدة، أو أكمل إعداد ملفك المهني." />}
+      <section className="home-opportunities"><div className="section-heading"><div><h2>{t('publishedOpportunitiesTitle')}</h2><p>{t('publishedOpportunitiesSubtitle')}</p></div><Link to="/jobs" className="text-link">{t('allOpportunities')} <DirectionalArrow size={16} /></Link></div>
+        {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <JobList jobs={data.items} /> : <EmptyState title={t('noPublishedJobsTitle')} body={t('noPublishedJobsBody')} />}
       </section>
-      <section className="for-teams"><div><h2>توظف أو تدعم خريجي جامعتك؟</h2><p>أدر فرص شركتك أو رشّح فرصًا منشورة لطلاب جامعتك بموافقتهم.</p></div><div><Link className="button button-secondary" to="/register/recruiter">حساب للشركات</Link><Link className="text-link" to="/login">دخول ممثل الجامعة <ArrowLeft size={16} /></Link></div></section>
+      <section className="for-teams"><div><h2>{t('forTeamsTitle')}</h2><p>{t('forTeamsSubtitle')}</p></div><div><Link className="button button-secondary" to="/register/recruiter">{t('companyAccountCta')}</Link><Link className="text-link" to="/login">{t('universityRepLogin')} <DirectionalArrow size={16} /></Link></div></section>
     </main>
   </>
 }
 
 export function JourneyPath({ active = 0 }: { active?: number }) {
+  const { t } = useLanguage()
   const steps = [
-    { label: 'ملفك المهني', to: '/seeker/profile' },
-    { label: 'مهاراتك', to: '/seeker/profile#skills' },
-    { label: 'التقديم', to: '/jobs' },
-    { label: 'متابعة الحالة', to: '/seeker/applications' },
+    { label: t('journeyStepProfile'), to: '/seeker/profile' },
+    { label: t('journeyStepSkills'), to: '/seeker/profile#skills' },
+    { label: t('journeyStepApply'), to: '/jobs' },
+    { label: t('journeyStepTrack'), to: '/seeker/applications' },
   ]
-  return <ol className="journey-path" aria-label="خطوات الرحلة المهنية">{steps.map((step, index) => <li key={step.label} className={index <= active ? 'is-complete' : ''}><Link className="journey-step" to={step.to} aria-current={index === active ? 'step' : undefined}><span className="journey-node">{index < active ? '✓' : index + 1}</span><span>{step.label}</span></Link>{index < steps.length - 1 && <span className="journey-connector" aria-hidden="true" />}</li>)}</ol>
+  return <ol className="journey-path" aria-label={t('journeyAriaLabel')}>{steps.map((step, index) => <li key={step.to} className={index <= active ? 'is-complete' : ''}><Link className="journey-step" to={step.to} aria-current={index === active ? 'step' : undefined}><span className="journey-node">{index < active ? '✓' : index + 1}</span><span>{step.label}</span></Link>{index < steps.length - 1 && <span className="journey-connector" aria-hidden="true" />}</li>)}</ol>
 }
 export function JobsPage() {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const viewerKey = user?.roles.includes('JobSeeker') ? user.id : 'public'
   const [searchParams, setSearchParams] = useSearchParams()
   const query: JobSearch = useMemo(() => ({
@@ -105,11 +109,11 @@ export function JobsPage() {
   }
 
   return <main className="content-wrap">
-    <PageTitle title="الوظائف والتدريبات" description="ابحث في الفرص التي اجتازت مراجعة المنصة. حدّد الفلاتر ثم اضغط بحث لعرض النتائج." />
+    <PageTitle title={t('jobsPageTitle')} description={t('jobsPageDescription')} />
     <div className="jobs-journey"><JourneyPath /></div>
     <form className="job-search-form" onSubmit={applyFilters}>
-      <Field label="المسمى الوظيفي أو المهارة"><div className="search-control"><Search size={18} aria-hidden="true" /><TextInput value={search} onChange={(event) => setSearch(event.target.value)} name="search" placeholder="مثال: محلل بيانات" /></div></Field>
-      <Field label="التخصص">
+      <Field label={t('jobTitleOrSkill')}><div className="search-control"><Search size={18} aria-hidden="true" /><TextInput value={search} onChange={(event) => setSearch(event.target.value)} name="search" placeholder={t('jobSearchPlaceholder')} /></div></Field>
+      <Field label={t('categoryLabel')}>
         <SelectInput
           name="categoryId"
           value={selectedCategoryId}
@@ -118,46 +122,49 @@ export function JobsPage() {
             setSelectedSkillId('')
           }}
         >
-          <option value="">كل التخصصات</option>
+          <option value="">{t('allCategories')}</option>
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </SelectInput>
       </Field>
-      <Field label="نوع الفرصة"><SelectInput name="type" defaultValue={query.type ?? ''}><option value="">الكل</option><option value="job">وظيفة</option><option value="internship">تدريب</option></SelectInput></Field>
-      <Field label="نمط العمل"><SelectInput name="workMode" defaultValue={query.workMode ?? ''}><option value="">الكل</option><option value="onSite">من مقر الشركة</option><option value="hybrid">هجين</option><option value="remote">عن بُعد</option></SelectInput></Field>
-      <Field label="المهارة">
+      <Field label={t('opportunityTypeLabel')}><SelectInput name="type" defaultValue={query.type ?? ''}><option value="">{t('allOptions')}</option><option value="job">{t('typeJob')}</option><option value="internship">{t('typeInternship')}</option></SelectInput></Field>
+      <Field label={t('workModeLabel')}><SelectInput name="workMode" defaultValue={query.workMode ?? ''}><option value="">{t('allOptions')}</option><option value="onSite">{t('workModeOnSite')}</option><option value="hybrid">{t('workModeHybrid')}</option><option value="remote">{t('workModeRemote')}</option></SelectInput></Field>
+      <Field label={t('skillLabel')}>
         <SelectInput
           name="skillId"
           value={selectedSkillId}
           onChange={(event) => setSelectedSkillId(event.target.value)}
         >
-          <option value="">كل المهارات</option>
+          <option value="">{t('allSkills')}</option>
           {filteredSkills.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}
         </SelectInput>
       </Field>
-      <Field label="الموقع"><TextInput name="location" defaultValue={query.location ?? ''} placeholder="القاهرة، الجيزة…" /></Field>
-      <div className="search-actions"><Button type="submit"><Search size={16} /> بحث</Button><button className="text-link" type="button" onClick={clearFilters}>مسح الفلاتر</button></div>
+      <Field label={t('locationLabel')}><TextInput name="location" defaultValue={query.location ?? ''} placeholder={t('locationPlaceholder')} /></Field>
+      <div className="search-actions"><Button type="submit"><Search size={16} /> {t('search')}</Button><button className="text-link" type="button" onClick={clearFilters}>{t('clear')}</button></div>
     </form>
-    <div className="results-heading"><h2>نتائج البحث</h2>{!isPending && !isError && <span>{data.totalCount} فرصة</span>}</div>
-    {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <><JobList jobs={data.items} /><Pagination page={data.page} pageSize={data.pageSize} total={data.totalCount} onPage={(page) => { const next = new URLSearchParams(searchParams); next.set('page', String(page)); setSearchParams(next) }} /></> : <EmptyState title="لا توجد نتائج بهذه الفلاتر" body="جرّب كلمة بحث مختلفة أو امسح بعض الفلاتر لعرض فرص أكثر." action={<button className="button button-secondary" onClick={clearFilters}>مسح الفلاتر</button>} />}
+    <div className="results-heading"><h2>{t('searchResultsHeading')}</h2>{!isPending && !isError && <span>{t('opportunityCount', { count: data.totalCount })}</span>}</div>
+    {isPending ? <Loading /> : isError ? <ErrorState error={error} onRetry={() => void refetch()} /> : data.items.length ? <><JobList jobs={data.items} /><Pagination page={data.page} pageSize={data.pageSize} total={data.totalCount} onPage={(page) => { const next = new URLSearchParams(searchParams); next.set('page', String(page)); setSearchParams(next) }} /></> : <EmptyState title={t('noFilterResultsTitle')} body={t('noFilterResultsBody')} action={<button className="button button-secondary" onClick={clearFilters}>{t('clear')}</button>} />}
   </main>
 }
 
 function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (page: number) => void }) {
+  const { t } = useLanguage()
   const lastPage = Math.max(1, Math.ceil(total / pageSize))
   if (lastPage < 2) return null
-  return <nav className="pagination-row" aria-label="صفحات النتائج"><button className="button button-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>السابق</button><span>صفحة {page} من {lastPage}</span><button className="button button-secondary" disabled={page >= lastPage} onClick={() => onPage(page + 1)}>التالي</button></nav>
+  return <nav className="pagination-row" aria-label={t('paginationLabel')}><button className="button button-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>{t('previous')}</button><span>{t('pageOf', { page, total: lastPage })}</span><button className="button button-secondary" disabled={page >= lastPage} onClick={() => onPage(page + 1)}>{t('next')}</button></nav>
 }
 
 export function JobList({ jobs, onRemoveSaved }: { jobs: JobSummary[]; onRemoveSaved?: (jobId: string) => void }) {
+  const { t, locale } = useLanguage()
   return <div className="job-list">{jobs.map((job) => <article className="job-row" key={job.id}>
-    <div className="job-main"><span className="job-company"><Building2 size={15} />{job.companyName}</span><h3><Link to={`/jobs/${job.id}`}>{job.title}</Link></h3><div className="job-facts"><span><MapPin size={15} />{job.location}</span><span><BriefcaseBusiness size={15} />{job.type === 'internship' ? 'تدريب' : 'وظيفة'} · {job.workMode === 'remote' ? 'عن بُعد' : job.workMode === 'hybrid' ? 'هجين' : 'من مقر الشركة'}</span><span><CalendarDays size={15} />آخر موعد: {formatDate(job.closingAt)}</span></div>{job.skills.length > 0 && <div className="skill-tags">{job.skills.slice(0, 5).map((skill) => <span key={skill}>{skill}</span>)}</div>}</div>
-    <div className="job-aside"><span>{formatMoney(job.minimumSalary, job.maximumSalary, job.currency)}</span><div className="job-aside-actions"><SaveJobButton jobId={job.id} isSaved={job.isSaved} onRemoved={() => onRemoveSaved?.(job.id)} /><Link className="text-link" to={`/jobs/${job.id}`}>عرض التفاصيل <ArrowLeft size={15} /></Link></div></div>
+    <div className="job-main"><span className="job-company"><Building2 size={15} />{job.companyName}</span><h3><Link to={`/jobs/${job.id}`}>{job.title}</Link></h3><div className="job-facts"><span><MapPin size={15} />{job.location}</span><span><BriefcaseBusiness size={15} />{job.type === 'internship' ? t('typeInternship') : t('typeJob')} · {job.workMode === 'remote' ? t('workModeRemote') : job.workMode === 'hybrid' ? t('workModeHybrid') : t('workModeOnSite')}</span><span><CalendarDays size={15} />{t('closingAtLabel')} {formatDate(job.closingAt, locale)}</span></div>{job.skills.length > 0 && <div className="skill-tags">{job.skills.slice(0, 5).map((skill) => <span key={skill}>{skill}</span>)}</div>}</div>
+    <div className="job-aside"><span>{formatMoney(job.minimumSalary, job.maximumSalary, job.currency, locale)}</span><div className="job-aside-actions"><SaveJobButton jobId={job.id} isSaved={job.isSaved} onRemoved={() => onRemoveSaved?.(job.id)} /><Link className="text-link" to={`/jobs/${job.id}`}>{t('viewDetails')} <DirectionalArrow size={15} /></Link></div></div>
   </article>)}</div>
 }
 
 export function JobDetailsPage() {
   const { jobId = '' } = useParams()
   const { user } = useAuth()
+  const { t, locale, direction } = useLanguage()
   const queryClient = useQueryClient()
   const { data: job, isPending, isError, error, refetch } = useQuery({ queryKey: ['job', jobId, user?.id ?? 'public'], queryFn: () => jobsApi.get(jobId), enabled: Boolean(jobId) })
   const { data: resumes = [] } = useQuery({ queryKey: ['seeker-resumes'], queryFn: seekerApi.resumes, enabled: user?.roles.includes('JobSeeker') === true })
@@ -167,13 +174,13 @@ export function JobDetailsPage() {
   const apply = useMutation({ mutationFn: () => seekerApi.apply(jobId, resumeId || null, coverLetter.trim() || null), onSuccess: async () => { setSuccess(true); await queryClient.invalidateQueries({ queryKey: ['seeker-applications'] }) } })
   if (isPending) return <main className="content-wrap"><Loading /></main>
   if (isError) return <main className="content-wrap"><ErrorState error={error} onRetry={() => void refetch()} /></main>
-  return <main className="content-wrap detail-wrap"><Link className="back-link" to="/jobs"><ArrowLeft size={16} /> العودة إلى الفرص</Link>
-    <section className="job-detail-head"><span className="job-company"><Building2 size={16} />{job.companyName}</span><h1>{job.title}</h1><div className="job-facts"><span><MapPin size={16} />{job.location}</span><span><BriefcaseBusiness size={16} />{job.categoryName}</span><span><CalendarDays size={16} />آخر موعد: {formatDate(job.closingAt)}</span></div><div className="detail-head-actions"><div className="detail-salary">{formatMoney(job.minimumSalary, job.maximumSalary, job.currency)}</div><SaveJobButton jobId={job.id} isSaved={job.isSaved} /></div></section>
-    <div className="detail-layout"><article className="detail-copy"><h2>عن الفرصة</h2><p className="preserve-lines">{job.description}</p><h2>المهارات المطلوبة</h2>{job.skills.length ? <div className="skill-tags">{job.skills.map((skill) => <span key={skill}>{skill}</span>)}</div> : <p>لم تحدد جهة العمل مهارات أساسية لهذه الفرصة.</p>}<h2>عن جهة العمل</h2><p>{job.companyName} · {job.industry}</p><p>{job.companyLocation}</p>{job.companyWebsite && <a href={job.companyWebsite} target="_blank" rel="noreferrer">زيارة موقع جهة العمل <ArrowUpLeft size={14} /></a>}</article>
-      <aside className="apply-panel"><h2>التقديم على الفرصة</h2><p>يمكنك إرسال طلب واحد لهذه الفرصة ومتابعة حالته من حسابك.</p>{success ? <Notice>تم إرسال طلبك بنجاح. يمكنك متابعة التحديثات من صفحة طلباتي.</Notice> : user?.roles.includes('JobSeeker') ? <div className="apply-form">
-        {resumes.length > 0 && <Field label="السيرة الذاتية المرفقة"><SelectInput value={resumeId} onChange={(event) => setResumeId(event.target.value)}><option value="">استخدم سيرتي الافتراضية</option>{resumes.map((resume) => <option key={resume.id} value={resume.id}>{resume.title}{resume.isDefault ? ' (افتراضية)' : ''}</option>)}</SelectInput></Field>}
-        <Field label="رسالة التقديم (اختياري)"><TextArea rows={5} maxLength={2000} value={coverLetter} onChange={(event) => setCoverLetter(event.target.value)} placeholder="اكتب نبذة قصيرة عن سبب اهتمامك…" /></Field><InlineError error={apply.error} /><Button busy={apply.isPending} onClick={() => apply.mutate()}>إرسال الطلب</Button>
-      </div> : <><p>سجّل الدخول بحساب باحث عن عمل للتقديم.</p><Link className="button button-primary" to={user ? homeFor(user.roles[0]) : `/login?returnTo=/jobs/${job.id}`}>{user ? 'العودة إلى حسابك' : 'تسجيل الدخول'}</Link></>}</aside>
+  return <main className="content-wrap detail-wrap"><Link className="back-link" to="/jobs"><DirectionalArrow size={16} /> {t('backToJobs')}</Link>
+    <section className="job-detail-head"><span className="job-company"><Building2 size={16} />{job.companyName}</span><h1>{job.title}</h1><div className="job-facts"><span><MapPin size={16} />{job.location}</span><span><BriefcaseBusiness size={16} />{job.categoryName}</span><span><CalendarDays size={16} />{t('closingAtLabel')} {formatDate(job.closingAt, locale)}</span></div><div className="detail-head-actions"><div className="detail-salary">{formatMoney(job.minimumSalary, job.maximumSalary, job.currency, locale)}</div><SaveJobButton jobId={job.id} isSaved={job.isSaved} /></div></section>
+    <div className="detail-layout"><article className="detail-copy"><h2>{t('aboutOpportunity')}</h2><p className="preserve-lines">{job.description}</p><h2>{t('requiredSkills')}</h2>{job.skills.length ? <div className="skill-tags">{job.skills.map((skill) => <span key={skill}>{skill}</span>)}</div> : <p>{t('noRequiredSkills')}</p>}<h2>{t('aboutEmployer')}</h2><p>{job.companyName} · {job.industry}</p><p>{job.companyLocation}</p>{job.companyWebsite && <a href={job.companyWebsite} target="_blank" rel="noreferrer">{t('visitEmployerWebsite')} {direction === 'rtl' ? <ArrowUpLeft size={14} /> : <ArrowUpRight size={14} />}</a>}</article>
+      <aside className="apply-panel"><h2>{t('applyForOpportunity')}</h2><p>{t('applyNote')}</p>{success ? <Notice>{t('applySuccess')}</Notice> : user?.roles.includes('JobSeeker') ? <div className="apply-form">
+        {resumes.length > 0 && <Field label={t('attachedResume')}><SelectInput value={resumeId} onChange={(event) => setResumeId(event.target.value)}><option value="">{t('useDefaultResume')}</option>{resumes.map((resume) => <option key={resume.id} value={resume.id}>{resume.title}{resume.isDefault ? ` ${t('defaultTag')}` : ''}</option>)}</SelectInput></Field>}
+        <Field label={t('coverLetterLabel')}><TextArea rows={5} maxLength={2000} value={coverLetter} onChange={(event) => setCoverLetter(event.target.value)} placeholder={t('coverLetterPlaceholder')} /></Field><InlineError error={apply.error} /><Button busy={apply.isPending} onClick={() => apply.mutate()}>{t('submitApplication')}</Button>
+      </div> : <><p>{t('signInAsSeekerToApply')}</p><Link className="button button-primary" to={user ? homeFor(user.roles[0]) : `/login?returnTo=/jobs/${job.id}`}>{user ? t('backToAccount') : t('signIn')}</Link></>}</aside>
     </div>
   </main>
 }
