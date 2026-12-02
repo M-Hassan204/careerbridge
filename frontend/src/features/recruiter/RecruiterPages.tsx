@@ -43,7 +43,7 @@ export function RecruiterJobs() {
   const [formError, setFormError] = useState<unknown>(null)
   const [saved, setSaved] = useState(false)
   const { data: categories = [] } = useQuery({ queryKey: ['job-categories'], queryFn: jobsApi.categories })
-  const { data: skills = [] } = useQuery({ queryKey: ['public-skills'], queryFn: jobsApi.skills })
+  const { data: skills = [] } = useQuery({ queryKey: ['public-skills'], queryFn: () => jobsApi.skills() })
   const editJob = useQuery({ queryKey: ['recruiter-job', editing], queryFn: () => recruiterApi.job(editing), enabled: Boolean(editing) && editing !== 'new' })
   const create = useMutation({ mutationFn: recruiterApi.createJob, onSuccess: async () => { setSaved(true); setEditing(''); await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })
   const update = useMutation({ mutationFn: ({ id, data }: { id: string; data: JobForm }) => recruiterApi.updateJob(id, data), onSuccess: async () => { setSaved(true); setEditing(''); await client.invalidateQueries({ queryKey: recruiterJobsKey }) } })

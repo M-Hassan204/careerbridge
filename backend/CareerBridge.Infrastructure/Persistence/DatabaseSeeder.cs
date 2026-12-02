@@ -48,7 +48,6 @@ public sealed class DatabaseSeeder(
                 if (!added.Succeeded) throw new InvalidOperationException("Could not grant the administrator role.");
             }
         }
-
         (string Name, string Slug)[] categories =
         [
             ("تقنية المعلومات / Information Technology", "information-technology"),
@@ -59,11 +58,66 @@ public sealed class DatabaseSeeder(
             ("البيانات والبحث / Data & Research", "data-research"),
             ("الموارد البشرية / Human Resources", "human-resources")
         ];
+        var categoryMap = new Dictionary<string, Category>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, slug) in categories)
-            if (!await db.Categories.AnyAsync(x => x.Slug == slug, ct)) db.Categories.Add(new Category(name, slug));
-        var skillNames = new[] { "C#", "TypeScript", "React", "SQL", "تحليل البيانات / Data Analysis", "التواصل / Communication", "إدارة المشاريع / Project Management", "تصميم UX / UX Design" };
-        foreach (var name in skillNames)
-            if (!await db.Skills.AnyAsync(x => x.Name == name, ct)) db.Skills.Add(new Skill(name));
+        {
+            var existing = await db.Categories.SingleOrDefaultAsync(x => x.Slug == slug, ct);
+            if (existing is null)
+            {
+                existing = new Category(name, slug);
+                db.Categories.Add(existing);
+            }
+            categoryMap[slug] = existing;
+        }
+        await db.SaveChangesAsync(ct);
+        (string Name, string CategorySlug)[] skills =
+        [
+            // تقنية المعلومات / Information Technology
+            ("C#", "information-technology"),
+            ("TypeScript", "information-technology"),
+            ("React", "information-technology"),
+            ("ASP.NET Core", "information-technology"),
+            ("Git & GitHub", "information-technology"),
+
+            // البيانات والبحث / Data & Research
+            ("SQL", "data-research"),
+            ("تحليل البيانات / Data Analysis", "data-research"),
+            ("Python", "data-research"),
+            ("إحصاء ورسوم بيانية / Data Visualization", "data-research"),
+
+            // الأعمال والإدارة / Business & Management
+            ("إدارة المشاريع / Project Management", "business-management"),
+            ("التواصل / Communication", "business-management"),
+            ("تحليل الأعمال / Business Analysis", "business-management"),
+
+            // التصميم والإبداع / Design & Creative
+            ("تصميم UI / UX Design", "design-creative"),
+            ("Figma", "design-creative"),
+
+            // التسويق / Marketing
+            ("التسويق الرقمي / Digital Marketing", "marketing"),
+            ("تحسين محركات البحث / SEO", "marketing"),
+            ("إدارة المحتوى / Content Marketing", "marketing"),
+
+            // الهندسة / Engineering
+            ("AutoCAD", "engineering"),
+            ("SOLIDWORKS", "engineering"),
+            ("إدارة المواقع والجودة / Engineering & QA", "engineering"),
+
+            // الموارد البشرية / Human Resources
+            ("التوظيف واستقطاب المواهب / Talent Acquisition", "human-resources"),
+            ("إدارة الأداء / Performance Management", "human-resources"),
+            ("شؤون العاملين / HR Operations", "human-resources")
+        ];
+        foreach (var (skillName, categorySlug) in skills)
+        {
+            if (!categoryMap.TryGetValue(categorySlug, out var category)) continue;
+            if (!await db.Skills.AnyAsync(x => x.Name == skillName && x.CategoryId == category.Id, ct))
+            {
+                db.Skills.Add(new Skill(skillName, category.Id));
+            }
+        }
+
         await db.SaveChangesAsync(ct);
         await demoData.SeedAsync(ct);
         logger.LogInformation("Career Bridge roles and starter taxonomy are ready.");

@@ -23,8 +23,7 @@ public sealed class JobsController(JobsService jobs, UniversityService universit
 
     [HttpGet("skills")]
     [AllowAnonymous]
-    public async Task<ActionResult<IReadOnlyList<SkillDto>>> Skills(CancellationToken ct) => Ok(await jobs.SkillsAsync(ct));
-
+    public async Task<ActionResult<IReadOnlyList<SkillDto>>> Skills([FromQuery] Guid? categoryId, CancellationToken ct) => Ok(await jobs.SkillsAsync(categoryId, ct));
     [HttpGet("universities")]
     [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<UniversityDto>>> Universities(CancellationToken ct) => Ok(await universities.PublicUniversitiesAsync(ct));

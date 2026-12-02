@@ -570,6 +570,9 @@ namespace CareerBridge.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -580,7 +583,9 @@ namespace CareerBridge.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CategoryId", "Name")
                         .IsUnique();
 
                     b.ToTable("Skills", (string)null);
@@ -1109,6 +1114,17 @@ namespace CareerBridge.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Skill");
+                });
+
+            modelBuilder.Entity("CareerBridge.Domain.Opportunities.Skill", b =>
+                {
+                    b.HasOne("CareerBridge.Domain.Opportunities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("CareerBridge.Domain.Universities.UniversityRecommendation", b =>

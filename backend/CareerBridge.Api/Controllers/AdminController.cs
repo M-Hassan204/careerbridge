@@ -58,12 +58,11 @@ public sealed class AdminController(AdminService admin) : ApiControllerBase
     public async Task<ActionResult<IReadOnlyList<SkillDto>>> Skills(CancellationToken ct) => Ok(await admin.AllSkillsAsync(ct));
 
     [HttpPost("skills")]
-    public async Task<ActionResult<SkillDto>> CreateSkill(SkillAdminRequest request, CancellationToken ct) =>
-        Created("/api/v1/admin/skills", await admin.CreateSkillAsync(request.Name, ct));
-
+    public async Task<ActionResult<SkillDto>> CreateSkill([FromBody] SkillAdminRequest request, CancellationToken ct) =>
+    Ok(await admin.CreateSkillAsync(request.Name, request.CategoryId, ct));
     [HttpPut("skills/{id:guid}")]
-    public async Task<ActionResult<SkillDto>> UpdateSkill(Guid id, SkillAdminRequest request, CancellationToken ct) =>
-        Ok(await admin.UpdateSkillAsync(id, request.Name, request.IsActive, ct));
+    public async Task<ActionResult<SkillDto>> UpdateSkill(Guid id, [FromBody] SkillAdminRequest request, CancellationToken ct) =>
+    Ok(await admin.UpdateSkillAsync(id, request.Name, request.CategoryId, request.IsActive, ct));
 
     [HttpGet("universities")]
     public async Task<ActionResult<IReadOnlyList<UniversityDto>>> Universities(CancellationToken ct) => Ok(await admin.UniversitiesAsync(ct));

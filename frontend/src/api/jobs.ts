@@ -13,7 +13,8 @@ export const jobsApi = {
   search: (query: JobSearch = {}) => apiRequest<Page<JobSummary>>(`/api/v1/jobs${queryString(query)}`),
   get: (id: string) => apiRequest<JobDetails>(`/api/v1/jobs/${id}`),
   categories: () => apiRequest<Category[]>('/api/v1/jobs/categories'),
-  skills: () => apiRequest<Skill[]>('/api/v1/jobs/skills'),
+  skills: (categoryId?: string) =>
+   apiRequest<Skill[]>(`/api/v1/jobs/skills${categoryId ? `?categoryId=${encodeURIComponent(categoryId)}` : ''}`),
   universities: () => apiRequest<University[]>('/api/v1/jobs/universities'),
   skillRecommendations: () => apiRequest<SkillRecommendation[]>('/api/v1/jobs/recommendations/skills'),
 }

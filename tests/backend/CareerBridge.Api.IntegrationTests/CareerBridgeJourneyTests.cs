@@ -37,7 +37,7 @@ public sealed class CareerBridgeJourneyTests : IAsyncLifetime
                 .SeedAsync(CancellationToken.None);
             var db = scope.ServiceProvider.GetRequiredService<CareerBridge.Infrastructure.Persistence.CareerBridgeDbContext>();
             Assert.Equal(7, await db.Categories.CountAsync());
-            Assert.Equal(8, await db.Skills.CountAsync());
+            Assert.Equal(23, await db.Skills.CountAsync());
         }
 
         var recruiterEmail = $"recruiter-{Guid.NewGuid():N}@example.test";

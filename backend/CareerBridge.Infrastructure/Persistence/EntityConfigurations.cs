@@ -54,7 +54,16 @@ internal sealed class SkillConfiguration : IEntityTypeConfiguration<Skill>
 {
     public void Configure(EntityTypeBuilder<Skill> b)
     {
-        b.ToTable("Skills"); b.HasKey(x => x.Id); b.Property(x => x.Name).HasMaxLength(80).IsRequired(); b.HasIndex(x => x.Name).IsUnique();
+        b.ToTable("Skills");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Name).HasMaxLength(80).IsRequired();
+        b.HasIndex(x => new { x.CategoryId, x.Name }).IsUnique();
+        b.HasIndex(x => x.CategoryId);
+
+        b.HasOne(x => x.Category)
+            .WithMany()
+            .HasForeignKey(x => x.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
