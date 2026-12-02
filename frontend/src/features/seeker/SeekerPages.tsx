@@ -303,7 +303,9 @@ export function SeekerResumes() {
   const skills = useQuery({ queryKey: skillsKey, queryFn: seekerApi.skills })
   const [selected, setSelected] = useState('')
   const [isCreatingNew, setIsCreatingNew] = useState(false)
+  const [hydratedResumeId, setHydratedResumeId] = useState('')
   const [pdfLang, setPdfLang] = useState<'ar' | 'en'>(locale)
+  const [pdfBusy, setPdfBusy] = useState(false)
   const [draft, setDraft] = useState<ResumeDraft>(() => emptyDraft(t('defaultResumeTitle')))
   const [errorState, setErrorState] = useState<unknown>(null)
   const [saved, setSaved] = useState(false)
@@ -357,19 +359,63 @@ export function SeekerResumes() {
     }
   }
 
+  function makeEducationEntryKey(institution: string, degree: string, fieldOfStudy: string): string {
+    return [institution, degree, fieldOfStudy].map((value) => value.trim().toLocaleLowerCase()).join('|')
+  }
+
+  function makeExperienceEntryKey(employer: string, jobTitle: string): string {
+    return [employer, jobTitle].map((value) => value.trim().toLocaleLowerCase()).join('|')
+  }
+
+  function syncEducationFromProfile() {
+    const existing = new Map(draft.education.map((item) => [makeEducationEntryKey(item.institution, item.degree, item.fieldOfStudy), item]))
+    setDraft({ ...draft, education: (education.data ?? []).map((item) => {
+      const saved = existing.get(makeEducationEntryKey(item.institution, item.degree, item.fieldOfStudy))
+      return {
+        institution: item.institution,
+        degree: item.degree,
+        fieldOfStudy: item.fieldOfStudy,
+        period: `${item.startDate} – ${item.endDate ?? t('untilNow')}`,
+        gpa: saved?.gpa ?? '',
+      }
+    }) })
+  }
+
+  function syncExperienceFromProfile() {
+    const existing = new Map(draft.experience.map((item) => [makeExperienceEntryKey(item.employer, item.jobTitle), item]))
+    setDraft({ ...draft, experience: (experience.data ?? []).map((item) => {
+      const saved = existing.get(makeExperienceEntryKey(item.employerName, item.jobTitle))
+      return {
+        employer: item.employerName,
+        jobTitle: item.jobTitle,
+        employmentType: saved?.employmentType ?? '',
+        period: `${item.startDate} – ${item.isCurrent ? t('untilNow') : item.endDate ?? ''}`,
+        description: item.description,
+        achievements: saved?.achievements ?? '',
+      }
+    }) })
+  }
+
+  /* eslint-disable react-hooks/set-state-in-effect -- Hydrate the editable CV from newly fetched profile data. */
   useEffect(() => {
     if (isCreatingNew) return
-    // Hydrate the editable draft when the selected resume or profile data arrives.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- This synchronizes the editor with fetched data.
-    if (current) setDraft(toDraftFromResume(current))
+    if (current) {
+      setDraft(toDraftFromResume(current))
+      setHydratedResumeId(current.id)
+    }
     else if (profile.data) setDraft(newDraftFromProfile())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id, isCreatingNew, Boolean(profile.data)])
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const pdfReady = Boolean(current && hydratedResumeId === current.id)
+  const draftDirty = Boolean(pdfReady && current && JSON.stringify(draft) !== JSON.stringify(toDraftFromResume(current)))
 
   function selectResume(id: string) {
     const item = resumes.find((resume) => resume.id === id)
     setIsCreatingNew(false)
     setSelected(id)
+    setHydratedResumeId(id)
     setSaved(false)
     setErrorState(null)
     if (item) setDraft(toDraftFromResume(item))
@@ -433,19 +479,25 @@ export function SeekerResumes() {
 
   async function getPdf(id: string, mode: 'download' | 'preview') {
     setErrorState(null)
+    if (!current || current.id !== id || !pdfReady) return
+    const request = draftDirty ? buildRequest(draft) : null
+    if (draftDirty && !request) return
     const popup = mode === 'preview' ? window.open('', '_blank') : null
+    setPdfBusy(true)
     try {
+      if (request) await update.mutateAsync({ id, data: request })
       const blob = await seekerApi.resumePdf(id, pdfLang)
       if (mode === 'download') saveBlob(blob, `career-bridge-resume-${pdfLang}.pdf`)
       else if (popup) openBlobInWindow(blob, popup)
       else throw new Error(t('popupBlockedError'))
     } catch (reason) { popup?.close(); setErrorState(reason) }
+    finally { setPdfBusy(false) }
   }
 
   if (isPending || profile.isPending || education.isPending || experience.isPending || skills.isPending) return <main className="content-wrap"><Loading /></main>
   if (isError) return <main className="content-wrap"><ErrorState error={error} onRetry={() => void refetch()} /></main>
   return <main className="content-wrap"><PageTitle title={t('resumesTitle')} description={t('resumesDesc')} />
-    <div className="resume-layout"><section className="resume-list-panel"><div className="section-heading"><div><h2>{t('yourResumes')}</h2><p>{t('savedResumesCount', { count: resumes.length })}</p></div><Button variant="secondary" onClick={() => { setIsCreatingNew(true); setSelected(''); setDraft(newDraftFromProfile()); setSaved(false); setErrorState(null) }}><Plus size={16} /> {t('newResume')}</Button></div>
+    <div className="resume-layout"><section className="resume-list-panel"><div className="section-heading"><div><h2>{t('yourResumes')}</h2><p>{t('savedResumesCount', { count: resumes.length })}</p></div><Button variant="secondary" onClick={() => { setIsCreatingNew(true); setSelected(''); setHydratedResumeId('new'); setDraft(newDraftFromProfile()); setSaved(false); setErrorState(null) }}><Plus size={16} /> {t('newResume')}</Button></div>
       {resumes.length ? <div className="resume-list">{resumes.map((resume) => <button key={resume.id} className={`resume-item ${current?.id === resume.id ? 'is-selected' : ''}`} onClick={() => selectResume(resume.id)}><FileText size={20} /><span><strong>{resume.title}</strong><small>{resume.isDefault ? t('defaultResumeLabel') : t('lastUpdated', { date: formatDate(resume.updatedAt, locale) })}</small></span>{resume.isDefault && <span className="default-mark">{t('defaultBadge')}</span>}</button>)}</div> : <p className="muted-copy">{t('noResumesYet')}</p>}
     </section><section className="form-section resume-editor"><h2>{current ? t('editSelectedResume') : t('createResume')}</h2><p>{t('cvOptionalHint')}</p><form className="stack-form" onSubmit={(event) => void submit(event)}>
       <Field label={t('resumeTitleLabel')}><TextInput value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={120} required /></Field>
@@ -474,7 +526,7 @@ export function SeekerResumes() {
       <fieldset className="cv-section"><legend>{t('cvEducationSection')}</legend>
         <div className="cv-section-actions">
           <Button type="button" variant="quiet" onClick={() => setDraft({ ...draft, education: [...draft.education, { institution: '', degree: '', fieldOfStudy: '', period: '', gpa: '' }] })}><Plus size={15} /> {t('cvAddEducation')}</Button>
-          {(education.data?.length ?? 0) > 0 && <Button type="button" variant="quiet" onClick={() => setDraft({ ...draft, education: (education.data ?? []).map((item) => ({ institution: item.institution, degree: item.degree, fieldOfStudy: item.fieldOfStudy, period: `${item.startDate} – ${item.endDate ?? t('untilNow')}`, gpa: '' })) })}>{t('cvSyncFromProfile')}</Button>}
+          {(education.data?.length ?? 0) > 0 && <Button type="button" variant="quiet" onClick={syncEducationFromProfile}>{t('cvSyncFromProfile')}</Button>}
         </div>
         {draft.education.map((edu, idx) => <div className="cv-entry-card" key={idx}>
           <div className="two-col-form">
@@ -491,7 +543,7 @@ export function SeekerResumes() {
       <fieldset className="cv-section"><legend>{t('cvExperienceSection')}</legend>
         <div className="cv-section-actions">
           <Button type="button" variant="quiet" onClick={() => setDraft({ ...draft, experience: [...draft.experience, { employer: '', jobTitle: '', employmentType: '', period: '', description: '', achievements: '' }] })}><Plus size={15} /> {t('cvAddExperience')}</Button>
-          {(experience.data?.length ?? 0) > 0 && <Button type="button" variant="quiet" onClick={() => setDraft({ ...draft, experience: (experience.data ?? []).map((item) => ({ employer: item.employerName, jobTitle: item.jobTitle, employmentType: '', period: `${item.startDate} – ${item.isCurrent ? t('untilNow') : item.endDate ?? ''}`, description: item.description, achievements: '' })) })}>{t('cvSyncFromProfile')}</Button>}
+          {(experience.data?.length ?? 0) > 0 && <Button type="button" variant="quiet" onClick={syncExperienceFromProfile}>{t('cvSyncFromProfile')}</Button>}
         </div>
         {draft.experience.map((exp, idx) => <div className="cv-entry-card" key={idx}>
           <div className="two-col-form">
@@ -557,8 +609,8 @@ export function SeekerResumes() {
         </div>)}
       </fieldset>
 
-      <InlineError error={errorState ?? create.error ?? update.error} />{saved && <Notice>{t('resumeSavedNotice')}</Notice>}<Button busy={create.isPending || update.isPending}>{current ? t('saveChanges') : t('createResumeButton')}</Button></form>
-      {current && <div className="resume-actions"><label>{t('pdfLanguageLabel')} <SelectInput value={pdfLang} onChange={(event) => setPdfLang(event.target.value as 'ar' | 'en')}><option value="ar">{t('pdfLangAr')}</option><option value="en">{t('pdfLangEn')}</option></SelectInput></label><Button variant="secondary" onClick={() => void getPdf(current.id, 'preview')}><FileText size={16} /> {t('previewPdf')}</Button><Button variant="secondary" onClick={() => void getPdf(current.id, 'download')}><Download size={16} /> {t('downloadPdf')}</Button>{!current.isDefault && <Button variant="quiet" onClick={() => setDefault.mutate(current.id)}>{t('setAsDefault')}</Button>}<Button variant="danger" onClick={() => { if (window.confirm(t('confirmDeleteResume'))) remove.mutate(current.id) }}><Trash2 size={16} /> {t('deleteButton')}</Button></div>}
+      <InlineError error={errorState ?? create.error ?? update.error} />{saved && !draftDirty && <Notice>{t('resumeSavedNotice')}</Notice>}<Button busy={create.isPending || update.isPending}>{current ? t('saveChanges') : t('createResumeButton')}</Button></form>
+      {current && <div className="resume-actions">{draftDirty && <p className="muted-copy">{t('cvPdfAutoSaveHint')}</p>}<label>{t('pdfLanguageLabel')} <SelectInput value={pdfLang} onChange={(event) => setPdfLang(event.target.value as 'ar' | 'en')}><option value="ar">{t('pdfLangAr')}</option><option value="en">{t('pdfLangEn')}</option></SelectInput></label><Button variant="secondary" disabled={!pdfReady || pdfBusy} busy={pdfBusy} onClick={() => void getPdf(current.id, 'preview')}><FileText size={16} /> {t('previewPdf')}</Button><Button variant="secondary" disabled={!pdfReady || pdfBusy} busy={pdfBusy} onClick={() => void getPdf(current.id, 'download')}><Download size={16} /> {t('downloadPdf')}</Button>{!current.isDefault && <Button variant="quiet" onClick={() => setDefault.mutate(current.id)}>{t('setAsDefault')}</Button>}<Button variant="danger" onClick={() => { if (window.confirm(t('confirmDeleteResume'))) remove.mutate(current.id) }}><Trash2 size={16} /> {t('deleteButton')}</Button></div>}
     </section></div>
   </main>
 }

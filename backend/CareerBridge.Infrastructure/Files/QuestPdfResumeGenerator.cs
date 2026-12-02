@@ -30,7 +30,8 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
         return Document.Create(document => document.Page(page =>
         {
             page.Size(PageSizes.A4);
-            page.Margin(30);
+            page.MarginHorizontal(38);
+            page.MarginVertical(34);
             page.PageColor(Colors.White);
             if (english)
                 page.ContentFromLeftToRight();
@@ -39,42 +40,49 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
             page.DefaultTextStyle(style => style.FontFamily("Noto Sans Arabic", "Lato").FontSize(9.5f).FontColor("#111827"));
 
+            page.Header().ShowOnce().PaddingBottom(12).Column(header =>
+            {
+                header.Item().Background("#17324D").Padding(17).Column(intro =>
+                {
+                    intro.Item().Text(model.Name).FontSize(24).Bold().FontColor(Colors.White);
+
+                    if (!string.IsNullOrWhiteSpace(model.Headline))
+                        intro.Item().PaddingTop(3).Text(model.Headline).FontSize(11).SemiBold().FontColor("#D9E8F2");
+
+                    var contactParts = new[] { model.Email, model.Phone, model.Location }
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .ToArray();
+                    if (contactParts.Length > 0)
+                        intro.Item().PaddingTop(7).Text(string.Join("  •  ", contactParts)).FontSize(9).FontColor("#F3F7FA");
+
+                    if (!string.IsNullOrWhiteSpace(model.LinkedInUrl) || !string.IsNullOrWhiteSpace(model.PortfolioUrl))
+                    {
+                        intro.Item().PaddingTop(4).Text(text =>
+                        {
+                            text.DefaultTextStyle(s => s.FontSize(8.8f).FontColor("#D9E8F2"));
+                            var hasLinkedIn = !string.IsNullOrWhiteSpace(model.LinkedInUrl);
+                            if (hasLinkedIn)
+                            {
+                                var url = model.LinkedInUrl!.Trim();
+                                text.Span("LinkedIn: ");
+                                text.Hyperlink(url, NormalizeUrl(url)).Underline();
+                            }
+                            if (!string.IsNullOrWhiteSpace(model.PortfolioUrl))
+                            {
+                                if (hasLinkedIn) text.Span("  |  ");
+                                var url = model.PortfolioUrl.Trim();
+                                text.Span($"{(english ? "Portfolio / GitHub" : "المعرض / GitHub")}: ");
+                                text.Hyperlink(url, NormalizeUrl(url)).Underline();
+                            }
+                        });
+                    }
+
+                });
+                header.Item().Height(3).Background("#13A89E");
+            });
+
             page.Content().Column(column =>
             {
-                column.Item().Text(model.Name).FontSize(18).Bold().FontColor("#111827");
-
-                if (!string.IsNullOrWhiteSpace(model.Headline))
-                    column.Item().PaddingTop(1).Text(model.Headline).FontSize(10.5f).SemiBold().FontColor("#374151");
-
-                var contactParts = new[] { model.Email, model.Phone, model.Location }
-                    .Where(x => !string.IsNullOrWhiteSpace(x))
-                    .ToArray();
-                if (contactParts.Length > 0)
-                    column.Item().PaddingTop(3).Text(string.Join("  |  ", contactParts)).FontSize(8.8f).FontColor("#374151");
-
-                if (!string.IsNullOrWhiteSpace(model.LinkedInUrl) || !string.IsNullOrWhiteSpace(model.PortfolioUrl))
-                {
-                    column.Item().PaddingTop(2).Text(text =>
-                    {
-                        text.DefaultTextStyle(s => s.FontSize(8.8f).FontColor("#374151"));
-                        var hasLinkedIn = !string.IsNullOrWhiteSpace(model.LinkedInUrl);
-                        if (hasLinkedIn)
-                        {
-                            var url = model.LinkedInUrl!.Trim();
-                            text.Span("LinkedIn: ");
-                            text.Hyperlink(url, NormalizeUrl(url)).Underline();
-                        }
-                        if (!string.IsNullOrWhiteSpace(model.PortfolioUrl))
-                        {
-                            if (hasLinkedIn) text.Span("  |  ");
-                            var url = model.PortfolioUrl.Trim();
-                            text.Span($"{(english ? "Portfolio / GitHub" : "المعرض / GitHub")}: ");
-                            text.Hyperlink(url, NormalizeUrl(url)).Underline();
-                        }
-                    });
-                }
-
-                column.Item().PaddingTop(6).Height(1).Background("#111827");
                 var hasSummaryBlock = !string.IsNullOrWhiteSpace(model.Summary) ||
                                       !string.IsNullOrWhiteSpace(model.FieldOfInterest) ||
                                       !string.IsNullOrWhiteSpace(model.ExperienceLevel) ||
@@ -83,7 +91,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                 {
                     AddSectionHeader(column, titleSummary);
                     if (!string.IsNullOrWhiteSpace(model.Summary))
-                        column.Item().PaddingTop(4).Text(model.Summary).LineHeight(1.3f);
+                        column.Item().PaddingTop(4).Background("#F3F7FA").Padding(9).Text(model.Summary).LineHeight(1.35f).FontColor("#263746");
 
                     var metaLines = new List<(string Label, string Value)>();
                     if (!string.IsNullOrWhiteSpace(model.FieldOfInterest))
@@ -108,22 +116,25 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     AddSectionHeader(column, titleExperience);
                     foreach (var item in model.Experience)
                     {
-                        column.Item().PaddingTop(6).Text(text =>
+                        column.Item().ShowEntire().PaddingTop(5).BorderLeft(2).BorderColor("#D9E5EB").Background("#F8FAFC").Padding(8).Column(entry =>
                         {
-                            text.Span(item.JobTitle).SemiBold();
-                            if (!string.IsNullOrWhiteSpace(item.Employer))
-                                text.Span($" — {item.Employer}").FontColor("#374151");
-                            if (!string.IsNullOrWhiteSpace(item.EmploymentType))
-                                text.Span($" ({item.EmploymentType})").FontSize(9).FontColor("#4B5563");
-                            if (!string.IsNullOrWhiteSpace(item.Period))
-                                text.Span($"  |  {item.Period}").FontSize(9).FontColor("#4B5563");
+                            entry.Item().Text(text =>
+                            {
+                                text.Span(item.JobTitle).SemiBold().FontColor("#17324D");
+                                if (!string.IsNullOrWhiteSpace(item.Employer))
+                                    text.Span($" — {item.Employer}").FontColor("#374151");
+                                if (!string.IsNullOrWhiteSpace(item.EmploymentType))
+                                    text.Span($" ({item.EmploymentType})").FontSize(9).FontColor("#4B5563");
+                                if (!string.IsNullOrWhiteSpace(item.Period))
+                                    text.Span($"  |  {item.Period}").FontSize(9).FontColor("#4B5563");
+                            });
+                            entry.Item().Element(container => AddBulletsOrParagraph(container, item.Description));
+                            if (!string.IsNullOrWhiteSpace(item.Achievements))
+                            {
+                                entry.Item().PaddingTop(3).Text(english ? "Key Achievements:" : "أبرز الإنجازات:").SemiBold().FontSize(9).FontColor("#0F766E");
+                                entry.Item().Element(container => AddBulletsOrParagraph(container, item.Achievements));
+                            }
                         });
-                        AddBulletsOrParagraph(column, item.Description);
-                        if (!string.IsNullOrWhiteSpace(item.Achievements))
-                        {
-                            column.Item().PaddingTop(2).Text(english ? "Key Achievements:" : "أبرز الإنجازات:").SemiBold().FontSize(9).FontColor("#374151");
-                            AddBulletsOrParagraph(column, item.Achievements);
-                        }
                     }
                 }
 
@@ -132,18 +143,25 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     AddSectionHeader(column, titleEducation);
                     foreach (var item in model.Education)
                     {
-                        column.Item().PaddingTop(5).Text(text =>
+                        column.Item().ShowEntire().PaddingTop(5).BorderLeft(2).BorderColor("#D9E5EB").Background("#F8FAFC").Padding(8).Column(entry =>
                         {
-                            text.Span(item.Degree).SemiBold();
-                            if (!string.IsNullOrWhiteSpace(item.FieldOfStudy))
-                                text.Span($" — {item.FieldOfStudy}");
-                            if (!string.IsNullOrWhiteSpace(item.Institution))
-                                text.Span($"  |  {item.Institution}").FontColor("#374151");
-                            if (!string.IsNullOrWhiteSpace(item.Period))
-                                text.Span($"  |  {item.Period}").FontSize(9).FontColor("#4B5563");
+                            entry.Item().Text(text =>
+                            {
+                                if (!string.IsNullOrWhiteSpace(item.Degree)) text.Span(item.Degree).SemiBold().FontColor("#17324D");
+                                if (!string.IsNullOrWhiteSpace(item.FieldOfStudy)) text.Span($" — {item.FieldOfStudy}");
+                            });
+                            var details = new[] { item.Institution, item.Period }.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+                            if (details.Length > 0) entry.Item().PaddingTop(2).Text(string.Join("  |  ", details)).FontSize(9).FontColor("#526273");
+                            if (!string.IsNullOrWhiteSpace(item.Gpa))
+                            {
+                                var gpaText = $"{(english ? "GPA" : "المعدل التراكمي")}: \u2066{item.Gpa}\u2069";
+                                var badge = entry.Item().PaddingTop(5).Background("#E7F5F2").PaddingHorizontal(7).PaddingVertical(4);
+                                if (english)
+                                    badge.ContentFromLeftToRight().Text(gpaText).FontSize(9).SemiBold().FontColor("#0F766E");
+                                else
+                                    badge.ContentFromRightToLeft().Text(gpaText).FontSize(9).SemiBold().FontColor("#0F766E");
+                            }
                         });
-                        if (!string.IsNullOrWhiteSpace(item.Gpa))
-                            column.Item().PaddingTop(1).Text($"{(english ? "GPA" : "المعدل التراكمي")}: {item.Gpa}").FontSize(9).FontColor("#374151");
                     }
                 }
 
@@ -152,27 +170,28 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     AddSectionHeader(column, titleProjects);
                     foreach (var project in model.Projects)
                     {
-                        column.Item().PaddingTop(5).Text(text =>
+                        column.Item().ShowEntire().PaddingTop(5).BorderLeft(2).BorderColor("#D9E5EB").Background("#F8FAFC").Padding(8).Column(entry =>
                         {
-                            text.Span(project.Name).SemiBold();
-                            if (!string.IsNullOrWhiteSpace(project.Role))
-                                text.Span($" — {project.Role}").FontColor("#374151");
-                            if (!string.IsNullOrWhiteSpace(project.Link))
+                            entry.Item().Text(text =>
                             {
-                                var url = project.Link.Trim();
-                                text.Span("  |  ").FontSize(9).FontColor("#374151");
-                                text.Hyperlink(url, NormalizeUrl(url)).FontSize(9).FontColor("#374151").Underline();
-                            }
-                        });
-                        AddBulletsOrParagraph(column, project.Description);
-                        if (!string.IsNullOrWhiteSpace(project.Technologies))
-                        {
-                            column.Item().PaddingTop(1).Text(text =>
-                            {
-                                text.Span($"{(english ? "Technologies" : "التقنيات المستخدمة")}: ").SemiBold().FontSize(9);
-                                text.Span(project.Technologies).FontSize(9).FontColor("#374151");
+                                text.Span(project.Name).SemiBold().FontColor("#17324D");
+                                if (!string.IsNullOrWhiteSpace(project.Role))
+                                    text.Span($" — {project.Role}").FontColor("#374151");
+                                if (!string.IsNullOrWhiteSpace(project.Link))
+                                {
+                                    var url = project.Link.Trim();
+                                    text.Span("  |  ").FontSize(9).FontColor("#374151");
+                                    text.Hyperlink(url, NormalizeUrl(url)).FontSize(9).FontColor("#0F766E").Underline();
+                                }
                             });
-                        }
+                            entry.Item().Element(container => AddBulletsOrParagraph(container, project.Description));
+                            if (!string.IsNullOrWhiteSpace(project.Technologies))
+                                entry.Item().PaddingTop(2).Text(text =>
+                                {
+                                    text.Span($"{(english ? "Technologies" : "التقنيات المستخدمة")}: ").SemiBold().FontSize(9).FontColor("#0F766E");
+                                    text.Span(project.Technologies).FontSize(9).FontColor("#374151");
+                                });
+                        });
                     }
                 }
 
@@ -190,7 +209,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                     }
                     else
                     {
-                        column.Item().PaddingTop(4).Text(string.Join("  •  ", model.Skills)).FontSize(9.5f);
+                        column.Item().PaddingTop(4).Background("#F3F7FA").Padding(8).Text(string.Join("  •  ", model.Skills)).FontSize(9.5f);
                     }
                 }
 
@@ -226,7 +245,7 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
                         .Select(x => string.IsNullOrWhiteSpace(x.Proficiency) ? x.Name : $"{x.Name} ({x.Proficiency})")
                         .ToArray();
                     if (items.Length > 0)
-                        column.Item().PaddingTop(4).Text(string.Join("  •  ", items)).FontSize(9.5f);
+                        column.Item().PaddingTop(4).Background("#F3F7FA").Padding(8).Text(string.Join("  •  ", items)).FontSize(9.5f);
                 }
             });
 
@@ -241,23 +260,30 @@ public sealed class QuestPdfResumeGenerator : IResumePdfGenerator
 
     private static void AddSectionHeader(ColumnDescriptor column, string title)
     {
-        column.Item().PaddingTop(8).Column(section =>
+        column.Item().PaddingTop(12).Row(row =>
         {
-            section.Item().Text(title).FontSize(10.5f).Bold().FontColor("#111827");
-            section.Item().PaddingTop(2).Height(0.75f).Background("#CBD5E1");
+            row.ConstantItem(4).Height(15).Background("#13A89E");
+            row.RelativeItem().PaddingLeft(8).Row(heading =>
+            {
+                heading.AutoItem().Text(title).FontSize(10.5f).Bold().FontColor("#17324D");
+                heading.RelativeItem().PaddingLeft(9).PaddingTop(7).Height(0.75f).Background("#D9E5EB");
+            });
         });
     }
 
-    private static void AddBulletsOrParagraph(ColumnDescriptor column, string? content)
+    private static void AddBulletsOrParagraph(IContainer container, string? content)
     {
         if (string.IsNullOrWhiteSpace(content)) return;
         var lines = content.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (var raw in lines)
+        container.Column(column =>
         {
-            var line = raw.TrimStart('•', '-', '*').Trim();
-            if (!string.IsNullOrWhiteSpace(line))
-                column.Item().PaddingTop(2).Text($"•  {line}").FontSize(9.5f).FontColor("#1F2937").LineHeight(1.25f);
-        }
+            foreach (var raw in lines)
+            {
+                var line = raw.TrimStart('•', '-', '*').Trim();
+                if (!string.IsNullOrWhiteSpace(line))
+                    column.Item().PaddingTop(2).Text($"•  {line}").FontSize(9.5f).FontColor("#1F2937").LineHeight(1.25f);
+            }
+        });
     }
 
     private static void AddSkillCategory(ColumnDescriptor column, string label, IReadOnlyList<string>? skills)
