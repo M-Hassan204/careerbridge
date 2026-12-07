@@ -4,6 +4,9 @@
 
 ## ملفات التسليم
 
+- [توثيق Career Bridge بالعربية](CAREER_BRIDGE_DOCUMENTATION_AR.md) و[نسخة Word](CAREER_BRIDGE_DOCUMENTATION_AR.docx) - شرح النظام ومساراته ولقطات الواجهة الفعلية.
+- [Career Bridge documentation in English](CAREER_BRIDGE_DOCUMENTATION_EN.md) and [Word version](CAREER_BRIDGE_DOCUMENTATION_EN.docx) - project overview, setup, and runtime screenshots.
+
 - [وثيقة مواصفات متطلبات البرمجيات SRS بصيغة Word](Career_Bridge_SRS_AR.docx) - تشمل أعضاء الفريق والمتطلبات الوظيفية وغير الوظيفية.
 - [مصدر SRS بصيغة Markdown](Career_Bridge_SRS_AR.md) - نسخة قابلة للمراجعة والتعديل.
 - [مواصفات SRS بالإنجليزية بصيغة Markdown](Career_Bridge_SRS_EN.md) و[Word](Career_Bridge_SRS_EN.docx) - نسخة إنجليزية متوافقة مع المتطلبات العربية وملحق التنفيذ.

@@ -1,9 +1,9 @@
 # Career Bridge Project Documentation
 
 **Arabic first career platform for students, graduates, recruiters, universities, and administrators**  
-**Project report for review and presentation — Version 1.1 — December 2026**
+**Project report for review and presentation — Version 1.2 — December 2026**
 
-> This report explains the project idea, users, implemented features, tools, architecture, development approach, and local setup. The included interface images are visual concepts based on the pages in the source code; they are not screenshots from a running session. A local database and installed frontend dependencies were unavailable while preparing this report. Replace the concepts with real application screenshots before the defense when the instructor requires runtime evidence.
+> This report explains the project idea, users, implemented features, tools, architecture, development approach, and local setup. It includes runtime screenshots of the application alongside clearly labeled interface concepts. Screens show demo accounts and local sample data; names, counts, and states may differ between runs.
 
 ## Contents
 
@@ -12,7 +12,7 @@
 3. Roles and end to end user journeys.
 4. Features, business rules, and privacy.
 5. Technology, architecture, and data model.
-6. Interface concepts and presentation guidance.
+6. Interface design, runtime screenshots, and presentation guidance.
 7. Development process, checks, and local setup.
 8. GitHub contribution evidence and its limits.
 9. Current limitations, next steps, and references.
@@ -237,9 +237,65 @@ The feature work represented in the current code includes public opportunity sea
 
 This sequence summarizes the implementation structure, not a precise commit-by-commit schedule. Individual ownership is based on the GitHub record summarized later.
 
-## 11. Interface concepts and evidence
+## 11. Application screenshots and interface concepts
 
-The images below are concepts based on existing pages/components in `frontend/src/features` and `frontend/src/components`. They are not screenshots of a live session. Replace them with screenshots from the running application when preparing final submission.
+The screenshots below were captured from a local application session on December 7, 2026. They cover the public site, job seeker, recruiter, university representative, administrator, and resume export flows. Some screens show demo accounts and local sample data, so names, counts, and states can differ between runs.
+
+### Public site and opportunities
+
+![Arabic home page](images/documentation/Screenshot%202026-12-07%20064516.png)
+
+![English home page](images/documentation/Screenshot%202026-12-07%20064525.png)
+
+### Recruiter workspace
+
+![Recruiter opportunities](images/documentation/Screenshot%202026-12-07%20065220.png)
+
+![Opportunity creation form](images/documentation/Screenshot%202026-12-07%20065236.png)
+
+![Company profile and opportunities](images/documentation/Screenshot%202026-12-07%20065247.png)
+
+### Job seeker workspace
+
+![Job seeker dashboard and recent applications](images/documentation/Screenshot%202026-12-07%20065500.png)
+
+![Skill-matched opportunities](images/documentation/Screenshot%202026-12-07%20065514.png)
+
+![Saved opportunities](images/documentation/Screenshot%202026-12-07%20065525.png)
+
+![Company invitations](images/documentation/Screenshot%202026-12-07%20065533.png)
+
+![Applications](images/documentation/Screenshot%202026-12-07%20065545.png)
+
+![Resume editor](images/documentation/Screenshot%202026-12-07%20065601.png)
+
+![Arabic resume PDF preview](images/documentation/Screenshot%202026-12-07%20065620.png)
+
+![Resume PDF preview using the English template](images/documentation/Screenshot%202026-12-07%20065636.png)
+
+### University workspace
+
+![University dashboard](images/documentation/Screenshot%202026-12-07%20065318.png)
+
+![Approved student roster](images/documentation/Screenshot%202026-12-07%20065327.png)
+
+![University referral tracking](images/documentation/Screenshot%202026-12-07%20065337.png)
+
+![Refer a student or recommend an opportunity](images/documentation/Screenshot%202026-12-07%20065359.png)
+
+### Administrator workspace
+
+![Platform administration dashboard](images/documentation/Screenshot%202026-12-07%20064855.png)
+
+![User account management](images/documentation/Screenshot%202026-12-07%20064913.png)
+
+![University management](images/documentation/Screenshot%202026-12-07%20064927.png)
+
+![Category and skill management](images/documentation/Screenshot%202026-12-07%20064943.png)
+
+### Interface concepts
+
+The following illustrations are concepts based on pages and components in `frontend/src/features` and `frontend/src/components`; they are not screenshots of the running application.
 
 ![Concept: public opportunity search](images/documentation/jobs-screen-concept.png)
 
@@ -248,10 +304,6 @@ The images below are concepts based on existing pages/components in `frontend/sr
 ![Concept: recruiter workspace](images/documentation/recruiter-screen-concept.png)
 
 ![Concept: university and admin workspace](images/documentation/operations-screen-concept.png)
-
-### Suggested runtime screenshots for the defense
-
-Capture the opportunity search and filters, job details, seeker profile and university consent settings, notifications, resume and PDF, recruiter applicants, university roster/referrals, and administrator review queue. Use demo accounts, remove personal identifiers, and show the user role rather than an email or password.
 
 ## 12. Local setup and run instructions
 
@@ -326,7 +378,7 @@ Keep passwords off the screen and explain that local sample records are fictiona
 - Requirements and acceptance criteria are not proof that a feature has been tested or deployed.
 - The current repository does not include a tracked automated test project.
 
-Possible next steps are to capture real UI screenshots, complete a documented manual acceptance walkthrough, add automated tests for permissions and state transitions, and define production storage and backup procedures.
+Possible next steps are to complete a documented manual acceptance walkthrough, add automated tests for permissions and state transitions, and define production storage and backup procedures.
 
 ## 14. GitHub contribution record
 
@@ -339,7 +391,7 @@ The public GitHub `main` commit history and pull requests were reviewed on 6 Dec
 | Noha Rabie / `Noha-Rabie` | [PR #2](https://github.com/M-Hassan204/careerbridge/pull/2) and commits | Fix for recruiter job creation/saving, login page edits, and registration gender field. |
 | Abdullah Osama / `abdullahShadow` | [PR #5](https://github.com/M-Hassan204/careerbridge/pull/5) | Bilingual UI and resume-language options, plus local launch script. |
 | Ali Radi / `Ali-Radi` | [PR #4](https://github.com/M-Hassan204/careerbridge/pull/4) | Category-aware skill filtering across the API and job filters. |
-| Hamdy Mohamed | [Career Bridge repository on GitHub](https://github.com/M-Hassan204/careerbridge) | Resolved an issue in the university account linking form, helping make the account linking process clearer and more reliable. |
+| Hamdy Mohamed | [RP #5](https://github.com/M-Hassan204/careerbridge) | Resolved an issue in the university account linking form, helping make the account linking process clearer and more reliable. |
 
 ### Fair follow-up for contributors with little visible evidence
 
