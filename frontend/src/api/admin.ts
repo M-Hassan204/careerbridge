@@ -14,7 +14,7 @@ export const adminApi = {
   users: (search = '', page = 1) => apiRequest<Page<UserSummary>>(`${root}/users?search=${encodeURIComponent(search)}&page=${page}`),
   suspendUser: (id: string, suspended: boolean) => apiRequest<void>(`${root}/users/${id}/suspension`, json('PATCH', { suspended })),
   categories: () => apiRequest<Category[]>(`${root}/categories`),
-  createCategory: (name: string, slug: string) => apiRequest<Category>(`${root}/categories`, json('POST', { name, slug })),
+  createCategory: (name: string) => apiRequest<Category>(`${root}/categories`, json('POST', { name })),
   updateCategory: (id: string, name: string, slug: string, isActive: boolean) => apiRequest<Category>(`${root}/categories/${id}`, json('PUT', { name, slug, isActive })),
   skills: () => apiRequest<Skill[]>(`${root}/skills`),
   createSkill: (name: string, categoryId: string) => apiRequest<Skill>(`${root}/skills`, json('POST', { name, categoryId })),

@@ -107,6 +107,7 @@ public sealed record RecruiterUniversityReferralDto(Guid Id, Guid JobId, string 
 public sealed record StudentUniversityReferralDto(Guid Id, Guid JobId, string JobTitle, string CompanyName,
     string UniversityName, DateTimeOffset SentAt, UniversityReferralStatus Status, string? RecruiterReason,
     Guid? ApplicationId, bool JobAvailable);
+public sealed record CategoryCreateRequest(string Name);
 public sealed record CategoryRequest(string Name, string Slug, bool IsActive = true);
 public sealed record SkillAdminRequest(string Name, Guid CategoryId, bool IsActive = true);
 public sealed record SuspensionRequest(bool Suspended);

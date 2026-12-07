@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using CareerBridge.Application.Abstractions;
 using CareerBridge.Application.Common;
@@ -96,13 +98,49 @@ public sealed class AdminService(IApplicationDbContext db, IIdentityGateway iden
     public async Task<IReadOnlyList<CategoryDto>> CategoriesAsync(CancellationToken ct) => await db.Categories.AsNoTracking().OrderBy(x => x.Name)
         .Select(x => new CategoryDto(x.Id, x.Name, x.Slug, x.IsActive)).ToListAsync(ct);
 
-    public async Task<CategoryDto> CreateCategoryAsync(string name, string slug, CancellationToken ct)
+    public async Task<CategoryDto> CreateCategoryAsync(string name, CancellationToken ct)
     {
+        var slug = await CreateCategorySlugAsync(name, ct);
         ValidateSlug(slug);
         var category = new Category(name, slug);
         db.Categories.Add(category);
         try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { throw AppException.Conflict("duplicate_category", "اسم التصنيف أو رابطه مستخدم بالفعل."); }
         return new CategoryDto(category.Id, category.Name, category.Slug, category.IsActive);
+    }
+
+    private async Task<string> CreateCategorySlugAsync(string name, CancellationToken ct)
+    {
+        var arabic = new Dictionary<char, string>
+        {
+            ['ا']="a", ['أ']="a", ['إ']="i", ['آ']="a", ['ب']="b", ['ت']="t", ['ث']="th", ['ج']="j", ['ح']="h", ['خ']="kh",
+            ['د']="d", ['ذ']="dh", ['ر']="r", ['ز']="z", ['س']="s", ['ش']="sh", ['ص']="s", ['ض']="d", ['ط']="t", ['ظ']="z",
+            ['ع']="a", ['غ']="gh", ['ف']="f", ['ق']="q", ['ك']="k", ['ل']="l", ['م']="m", ['ن']="n", ['ه']="h", ['و']="w",
+            ['ي']="y", ['ى']="a", ['ة']="h", ['ء']="", ['ؤ']="u", ['ئ']="y"
+        };
+        var normalized = name.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder();
+        var separator = false;
+        foreach (var character in normalized)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
+            var value = arabic.TryGetValue(character, out var transliteration) ? transliteration :
+                character is >= 'a' and <= 'z' or >= '0' and <= '9' ? character.ToString() : "";
+            if (value.Length == 0) { separator = builder.Length > 0; continue; }
+            if (separator && builder[^1] != '-') builder.Append('-');
+            builder.Append(value);
+            separator = false;
+        }
+        var baseSlug = builder.ToString().Trim('-');
+        if (baseSlug.Length == 0) baseSlug = "category";
+        if (baseSlug.Length > 110) baseSlug = baseSlug[..110].TrimEnd('-');
+        var slug = baseSlug;
+        var suffix = 2;
+        while (await db.Categories.AnyAsync(x => x.Slug == slug, ct))
+        {
+            var ending = $"-{suffix++}";
+            slug = $"{baseSlug[..Math.Min(baseSlug.Length, 120 - ending.Length)]}{ending}";
+        }
+        return slug;
     }
 
     public async Task<CategoryDto> UpdateCategoryAsync(Guid id, string name, string slug, bool isActive, CancellationToken ct)

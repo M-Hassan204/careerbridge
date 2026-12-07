@@ -47,8 +47,8 @@ public sealed class AdminController(AdminService admin) : ApiControllerBase
     public async Task<ActionResult<IReadOnlyList<CategoryDto>>> Categories(CancellationToken ct) => Ok(await admin.CategoriesAsync(ct));
 
     [HttpPost("categories")]
-    public async Task<ActionResult<CategoryDto>> CreateCategory(CategoryRequest request, CancellationToken ct) =>
-        Created("/api/v1/admin/categories", await admin.CreateCategoryAsync(request.Name, request.Slug, ct));
+    public async Task<ActionResult<CategoryDto>> CreateCategory(CategoryCreateRequest request, CancellationToken ct) =>
+        Created("/api/v1/admin/categories", await admin.CreateCategoryAsync(request.Name, ct));
 
     [HttpPut("categories/{id:guid}")]
     public async Task<ActionResult<CategoryDto>> UpdateCategory(Guid id, CategoryRequest request, CancellationToken ct) =>
