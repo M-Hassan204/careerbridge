@@ -1,5 +1,7 @@
 # Career Bridge Project Documentation
 
+**Project repository:** [Career Bridge on GitHub](https://github.com/M-Hassan204/careerbridge)
+
 **Arabic first career platform for students, graduates, recruiters, universities, and administrators**  
 **Project report for review and presentation — Version 1.2 — December 2026**
 
